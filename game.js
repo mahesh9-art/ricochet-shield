@@ -15,6 +15,235 @@ const WORLD_HEIGHT = 1800;
 
 const camera = { x: 0, y: 0 };
 
+// ==========================================
+// OFFSCREEN CACHED NEON CITY FLOOR + SOLID TREES (60 FPS)
+// ==========================================
+const floorCanvas = document.createElement('canvas');
+floorCanvas.width = WORLD_WIDTH;
+floorCanvas.height = WORLD_HEIGHT;
+const fctx = floorCanvas.getContext('2d');
+
+// Solid Tree Trunks for Collision
+const trees = [];
+
+function drawTree(tx, ty, r = 24) {
+    // Compact trunk collider so enemies & player can weave between trees easily
+    trees.push({ x: tx, y: ty, r: Math.round(r * 0.45) });
+
+    fctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    fctx.beginPath();
+    fctx.arc(tx + 6, ty + 6, r, 0, Math.PI * 2);
+    fctx.fill();
+
+    fctx.fillStyle = '#14452f';
+    fctx.beginPath();
+    fctx.arc(tx, ty, r, 0, Math.PI * 2);
+    fctx.fill();
+
+    fctx.fillStyle = '#1e6b43';
+    for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2 + (tx % 3);
+        fctx.beginPath();
+        fctx.arc(tx + Math.cos(a) * (r * 0.38), ty + Math.sin(a) * (r * 0.38), r * 0.55, 0, Math.PI * 2);
+        fctx.fill();
+    }
+
+    fctx.fillStyle = '#2ea35c';
+    fctx.beginPath();
+    fctx.arc(tx - r * 0.2, ty - r * 0.2, r * 0.42, 0, Math.PI * 2);
+    fctx.fill();
+}
+
+function drawBush(bx, by, r = 12) {
+    fctx.fillStyle = '#165234';
+    fctx.beginPath();
+    fctx.arc(bx, by, r, 0, Math.PI * 2);
+    fctx.fill();
+    fctx.fillStyle = '#28854d';
+    fctx.beginPath();
+    fctx.arc(bx - 3, by - 3, r * 0.6, 0, Math.PI * 2);
+    fctx.fill();
+}
+
+function buildNeonCityFloor() {
+    trees.length = 0;
+
+    // 1. Base City Sidewalk / Concrete
+    fctx.fillStyle = '#181e2c';
+    fctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+
+    fctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+    fctx.lineWidth = 1;
+    for (let x = 0; x <= WORLD_WIDTH; x += 60) {
+        fctx.beginPath(); fctx.moveTo(x, 0); fctx.lineTo(x, WORLD_HEIGHT); fctx.stroke();
+    }
+    for (let y = 0; y <= WORLD_HEIGHT; y += 60) {
+        fctx.beginPath(); fctx.moveTo(0, y); fctx.lineTo(WORLD_WIDTH, y); fctx.stroke();
+    }
+
+    const cx = WORLD_WIDTH / 2;
+    const cy = WORLD_HEIGHT / 2;
+    const roadW = 340;
+
+    // 2. Lush Green Grass Parks & Roadside Lawns
+    const grassZones = [
+        { x: 326,  y: 326,  w: 678, h: 378 },
+        { x: 1396, y: 326,  w: 678, h: 378 },
+        { x: 326,  y: 1096, w: 678, h: 378 },
+        { x: 1396, y: 1096, w: 678, h: 378 },
+        { x: 0,    y: 0,    w: WORLD_WIDTH, h: 118 },
+        { x: 0,    y: 1682, w: WORLD_WIDTH, h: 118 },
+        { x: 0,    y: 118,  w: 118, h: WORLD_HEIGHT - 236 },
+        { x: 2282, y: 118,  w: 118, h: WORLD_HEIGHT - 236 }
+    ];
+
+    grassZones.forEach((g) => {
+        fctx.fillStyle = '#163826';
+        fctx.fillRect(g.x, g.y, g.w, g.h);
+
+        for (let i = 0; i < Math.floor((g.w * g.h) / 900); i++) {
+            const gx = g.x + Math.random() * g.w;
+            const gy = g.y + Math.random() * g.h;
+            fctx.fillStyle = Math.random() < 0.5 ? '#1e4d33' : '#102b1c';
+            fctx.fillRect(gx, gy, 4, 4);
+        }
+
+        fctx.strokeStyle = '#334054';
+        fctx.lineWidth = 4;
+        fctx.strokeRect(g.x, g.y, g.w, g.h);
+    });
+
+    // 3. Main Asphalt Roads
+    fctx.fillStyle = '#1d212b';
+    fctx.fillRect(0, cy - roadW / 2, WORLD_WIDTH, roadW);
+    fctx.fillRect(cx - roadW / 2, 0, roadW, WORLD_HEIGHT);
+    fctx.fillRect(140, 140, WORLD_WIDTH - 280, 160);
+    fctx.fillRect(140, WORLD_HEIGHT - 300, WORLD_WIDTH - 280, 160);
+    fctx.fillRect(140, 140, 160, WORLD_HEIGHT - 280);
+    fctx.fillRect(WORLD_WIDTH - 300, 140, 160, WORLD_HEIGHT - 280);
+
+    for (let i = 0; i < 1400; i++) {
+        const rx = Math.random() * WORLD_WIDTH;
+        const ry = Math.random() * WORLD_HEIGHT;
+        fctx.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.12)';
+        fctx.fillRect(rx, ry, 3, 3);
+    }
+
+    // 4. Road Curbs
+    fctx.strokeStyle = '#3c4861';
+    fctx.lineWidth = 6;
+    fctx.beginPath();
+    fctx.moveTo(0, cy - roadW / 2); fctx.lineTo(cx - roadW / 2, cy - roadW / 2);
+    fctx.moveTo(cx + roadW / 2, cy - roadW / 2); fctx.lineTo(WORLD_WIDTH, cy - roadW / 2);
+    fctx.moveTo(0, cy + roadW / 2); fctx.lineTo(cx - roadW / 2, cy + roadW / 2);
+    fctx.moveTo(cx + roadW / 2, cy + roadW / 2); fctx.lineTo(WORLD_WIDTH, cy + roadW / 2);
+    fctx.moveTo(cx - roadW / 2, 0); fctx.lineTo(cx - roadW / 2, cy - roadW / 2);
+    fctx.moveTo(cx - roadW / 2, cy + roadW / 2); fctx.lineTo(cx - roadW / 2, WORLD_HEIGHT);
+    fctx.moveTo(cx + roadW / 2, 0); fctx.lineTo(cx + roadW / 2, cy - roadW / 2);
+    fctx.moveTo(cx + roadW / 2, cy + roadW / 2); fctx.lineTo(cx + roadW / 2, WORLD_HEIGHT);
+    fctx.stroke();
+
+    // 5. Double Yellow Center Lines
+    fctx.strokeStyle = '#e6b800';
+    fctx.lineWidth = 4;
+    [-6, 6].forEach((off) => {
+        fctx.beginPath();
+        fctx.moveTo(0, cy + off); fctx.lineTo(cx - roadW / 2 - 45, cy + off);
+        fctx.moveTo(cx + roadW / 2 + 45, cy + off); fctx.lineTo(WORLD_WIDTH, cy + off);
+        fctx.stroke();
+
+        fctx.beginPath();
+        fctx.moveTo(cx + off, 0); fctx.lineTo(cx + off, cy - roadW / 2 - 45);
+        fctx.moveTo(cx + off, cy + roadW / 2 + 45); fctx.lineTo(cx + off, WORLD_HEIGHT);
+        fctx.stroke();
+    });
+
+    // 6. White Dashed Lane Markings
+    fctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+    fctx.lineWidth = 3;
+    fctx.setLineDash([28, 28]);
+    [-roadW / 4, roadW / 4].forEach((off) => {
+        fctx.beginPath();
+        fctx.moveTo(0, cy + off); fctx.lineTo(cx - roadW / 2 - 45, cy + off);
+        fctx.moveTo(cx + roadW / 2 + 45, cy + off); fctx.lineTo(WORLD_WIDTH, cy + off);
+        fctx.stroke();
+
+        fctx.beginPath();
+        fctx.moveTo(cx + off, 0); fctx.lineTo(cx + off, cy - roadW / 2 - 45);
+        fctx.moveTo(cx + off, cy + roadW / 2 + 45); fctx.lineTo(cx + off, WORLD_HEIGHT);
+        fctx.stroke();
+    });
+    fctx.setLineDash([]);
+
+    // 7. Zebra Crossings
+    fctx.fillStyle = 'rgba(240, 245, 255, 0.78)';
+    const stripeCount = 8;
+    const stripeGap = roadW / stripeCount;
+    for (let i = 0; i < stripeCount; i++) {
+        const sy = cy - roadW / 2 + i * stripeGap + 10;
+        fctx.fillRect(cx - roadW / 2 - 40, sy, 34, stripeGap - 18);
+        fctx.fillRect(cx + roadW / 2 + 6, sy, 34, stripeGap - 18);
+
+        const sx = cx - roadW / 2 + i * stripeGap + 10;
+        fctx.fillRect(sx, cy - roadW / 2 - 40, stripeGap - 18, 34);
+        fctx.fillRect(sx, cy + roadW / 2 + 6, stripeGap - 18, 34);
+    }
+
+    // 8. Roadside Trees & Bushes
+    for (let x = 380; x <= 960; x += 130) {
+        drawTree(x, 668, 24);
+        drawBush(x + 62, 678, 11);
+        drawTree(x, 1132, 24);
+        drawBush(x + 62, 1122, 11);
+    }
+    for (let x = 1440; x <= 2020; x += 130) {
+        drawTree(x, 668, 24);
+        drawBush(x + 62, 678, 11);
+        drawTree(x, 1132, 24);
+        drawBush(x + 62, 1122, 11);
+    }
+
+    for (let y = 390; y <= 610; y += 120) {
+        drawTree(966, y, 23);
+        drawTree(1434, y, 23);
+    }
+    for (let y = 1190; y <= 1410; y += 120) {
+        drawTree(966, y, 23);
+        drawTree(1434, y, 23);
+    }
+
+    for (let x = 80; x <= WORLD_WIDTH - 80; x += 135) {
+        if (Math.abs(x - cx) > 200) {
+            drawTree(x, 60, 26);
+            drawTree(x, WORLD_HEIGHT - 60, 26);
+        }
+    }
+    for (let y = 190; y <= WORLD_HEIGHT - 190; y += 135) {
+        if (Math.abs(y - cy) > 200) {
+            drawTree(60, y, 26);
+            drawTree(WORLD_WIDTH - 60, y, 26);
+        }
+    }
+
+    // 9. Subtle Neon Streetlight Reflections
+    const puddles = [
+        { x: cx - 420, y: cy - 80, r: 90, col: 'rgba(0, 243, 255, 0.08)' },
+        { x: cx + 440, y: cy + 70, r: 100, col: 'rgba(255, 0, 128, 0.08)' },
+        { x: cx - 70,  y: cy - 420, r: 85, col: 'rgba(0, 243, 255, 0.07)' },
+        { x: cx + 80,  y: cy + 430, r: 95, col: 'rgba(255, 0, 128, 0.07)' }
+    ];
+    puddles.forEach((p) => {
+        const grad = fctx.createRadialGradient(p.x, p.y, 10, p.x, p.y, p.r);
+        grad.addColorStop(0, p.col);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        fctx.fillStyle = grad;
+        fctx.beginPath();
+        fctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        fctx.fill();
+    });
+}
+buildNeonCityFloor();
+
 // Game State
 let gameState = 'MENU'; // 'MENU', 'PLAYING', 'GAMEOVER'
 let score = 0;
@@ -27,17 +256,62 @@ const DIFFICULTIES = {
     HARD:   { label: 'HARD',   color: '#ff2255', maxEnemies: 8, enemySpeed: 2.7, fireRate: 65,  bulletSpeed: 8.5 }
 };
 
-// Cover Crates / Obstacles in the Big Map
+// Multi-Color Shipping Containers (Cover Obstacles)
 const obstacles = [
-    { x: 420,  y: 350,  w: 160, h: 90 },
-    { x: 1820, y: 350,  w: 160, h: 90 },
-    { x: 420,  y: 1360, w: 160, h: 90 },
-    { x: 1820, y: 1360, w: 160, h: 90 },
-    { x: 1080, y: 500,  w: 240, h: 70 },
-    { x: 1080, y: 1230, w: 240, h: 70 },
-    { x: 750,  y: 820,  w: 90,  h: 180 },
-    { x: 1560, y: 820,  w: 90,  h: 180 }
+    { x: 420,  y: 350,  w: 160, h: 90,  color: '#c0392b', dark: '#802018', light: '#e74c3c' },
+    { x: 1820, y: 350,  w: 160, h: 90,  color: '#2471a3', dark: '#154360', light: '#3498db' },
+    { x: 420,  y: 1360, w: 160, h: 90,  color: '#d4ac0d', dark: '#9a7d0a', light: '#f1c40f' },
+    { x: 1820, y: 1360, w: 160, h: 90,  color: '#1e8449', dark: '#145a32', light: '#2ecc71' },
+    { x: 1080, y: 500,  w: 240, h: 76,  color: '#d35400', dark: '#873600', light: '#e67e22' },
+    { x: 1080, y: 1230, w: 240, h: 76,  color: '#138d75', dark: '#0b5345', light: '#1abc9c' },
+    { x: 750,  y: 810,  w: 86,  h: 180, color: '#7d3c98', dark: '#4a235a', light: '#9b59b6' },
+    { x: 1560, y: 810,  w: 86,  h: 180, color: '#a04000', dark: '#6e2c00', light: '#ca6f1e' }
 ];
+
+// Draw Detailed Top-Down Shipping Container
+function drawContainer(o) {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.fillRect(o.x + 8, o.y + 8, o.w, o.h);
+
+    ctx.fillStyle = o.color;
+    ctx.fillRect(o.x, o.y, o.w, o.h);
+
+    const isHorizontal = o.w >= o.h;
+    if (isHorizontal) {
+        for (let rx = o.x + 12; rx < o.x + o.w - 10; rx += 14) {
+            ctx.fillStyle = o.dark;
+            ctx.fillRect(rx, o.y + 6, 5, o.h - 12);
+            ctx.fillStyle = o.light;
+            ctx.fillRect(rx + 5, o.y + 6, 3, o.h - 12);
+        }
+    } else {
+        for (let ry = o.y + 12; ry < o.y + o.h - 10; ry += 14) {
+            ctx.fillStyle = o.dark;
+            ctx.fillRect(o.x + 6, ry, o.w - 12, 5);
+            ctx.fillStyle = o.light;
+            ctx.fillRect(o.x + 6, ry + 5, o.w - 12, 3);
+        }
+    }
+
+    ctx.strokeStyle = o.dark;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(o.x + 2, o.y + 2, o.w - 4, o.h - 4);
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(o.x + 2, o.y + o.h - 2);
+    ctx.lineTo(o.x + 2, o.y + 2);
+    ctx.lineTo(o.x + o.w - 2, o.y + 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#22262e';
+    const cs = 10;
+    ctx.fillRect(o.x, o.y, cs, cs);
+    ctx.fillRect(o.x + o.w - cs, o.y, cs, cs);
+    ctx.fillRect(o.x, o.y + o.h - cs, cs, cs);
+    ctx.fillRect(o.x + o.w - cs, o.y + o.h - cs, cs, cs);
+}
 
 // Player Object (Vigor - 20 HP Capacity)
 const player = {
@@ -118,7 +392,7 @@ canvas.addEventListener('click', (e) => {
     });
 });
 
-// Helper: Check if circle overlaps any obstacle
+// Helper: Check if circle overlaps any container
 function hitsObstacle(x, y, r) {
     for (const o of obstacles) {
         const closestX = Math.max(o.x, Math.min(x, o.x + o.w));
@@ -130,8 +404,24 @@ function hitsObstacle(x, y, r) {
     return null;
 }
 
-// Helper: Find which obstacle is blocking line of sight (returns null if clear)
-function getBlockingObstacle(x1, y1, x2, y2, pad = 6) {
+// Helper: Check if circle overlaps any solid tree trunk
+function hitsTree(x, y, r) {
+    for (const t of trees) {
+        const dx = x - t.x;
+        const dy = y - t.y;
+        const minDist = r + t.r;
+        if (dx * dx + dy * dy < minDist * minDist) return t;
+    }
+    return null;
+}
+
+// Helper: Combined solid check for movement/spawning
+function hitsSolid(x, y, r) {
+    return hitsObstacle(x, y, r) || hitsTree(x, y, r);
+}
+
+// Helper: Find which container is blocking line of sight
+function getBlockingObstacle(x1, y1, x2, y2, pad = 12) {
     const dist = Math.hypot(x2 - x1, y2 - y1);
     const steps = Math.ceil(dist / 14);
     for (let i = 1; i < steps; i++) {
@@ -147,18 +437,36 @@ function getBlockingObstacle(x1, y1, x2, y2, pad = 6) {
     return null;
 }
 
+// Helper: Check if any tree trunk is blocking line of sight
+function getBlockingTree(x1, y1, x2, y2, pad = 4) {
+    const dist = Math.hypot(x2 - x1, y2 - y1);
+    const steps = Math.ceil(dist / 16);
+    for (let i = 1; i < steps; i++) {
+        const t = i / steps;
+        const px = x1 + (x2 - x1) * t;
+        const py = y1 + (y2 - y1) * t;
+        for (const tr of trees) {
+            const dx = px - tr.x;
+            const dy = py - tr.y;
+            const rr = tr.r + pad;
+            if (dx * dx + dy * dy <= rr * rr) return tr;
+        }
+    }
+    return null;
+}
+
 // Spawn Enemy (Mix of Zombies & Terrorists)
 function spawnEnemy() {
     const cfg = DIFFICULTIES[currentDifficulty];
     let ex, ey, tries = 0;
 
     do {
-        ex = 100 + Math.random() * (WORLD_WIDTH - 200);
-        ey = 100 + Math.random() * (WORLD_HEIGHT - 200);
+        ex = 140 + Math.random() * (WORLD_WIDTH - 280);
+        ey = 140 + Math.random() * (WORLD_HEIGHT - 280);
         tries++;
     } while (
         tries < 50 &&
-        (Math.hypot(ex - player.x, ey - player.y) < 420 || hitsObstacle(ex, ey, 28))
+        (Math.hypot(ex - player.x, ey - player.y) < 420 || hitsSolid(ex, ey, 34))
     );
 
     const type = Math.random() < 0.45 ? 'ZOMBIE' : 'TERRORIST';
@@ -171,6 +479,8 @@ function spawnEnemy() {
         speed: type === 'ZOMBIE' ? cfg.enemySpeed * 1.15 : cfg.enemySpeed * 0.9,
         angle: 0,
         walkCycle: Math.random() * 10,
+        steerDir: Math.random() < 0.5 ? 1 : -1,
+        steerTimer: 0,
         muzzleFlash: 0,
         fireCooldown: Math.floor(Math.random() * cfg.fireRate) + 30
     });
@@ -224,10 +534,14 @@ function update() {
     const now = Date.now();
     const elapsedSec = (now - gameStartTime) / 1000;
 
-    // 1. Shield Aiming
+    // 1. Shield Aiming with Deadzone (No spinning glitch when mouse is on character!)
     const worldMouseX = mouse.x + camera.x;
     const worldMouseY = mouse.y + camera.y;
-    player.shieldAngle = Math.atan2(worldMouseY - player.y, worldMouseX - player.x);
+    const mouseDist = Math.hypot(worldMouseX - player.x, worldMouseY - player.y);
+
+    if (mouseDist > 12) {
+        player.shieldAngle = Math.atan2(worldMouseY - player.y, worldMouseX - player.x);
+    }
 
     // 2. Aim-Relative Player Movement
     let forward = 0, strafe = 0;
@@ -235,6 +549,11 @@ function update() {
     if (keys['s'] || keys['arrowdown']) forward -= 1;
     if (keys['d'] || keys['arrowright']) strafe += 1;
     if (keys['a'] || keys['arrowleft']) strafe -= 1;
+
+    // Stop forward jitter if cursor is directly on top of Vigor
+    if (forward > 0 && mouseDist < 18) {
+        forward = 0;
+    }
 
     player.isMoving = (forward !== 0 || strafe !== 0);
     if (player.isMoving) {
@@ -253,10 +572,10 @@ function update() {
     const dy = forward * sinA + strafe * cosA;
 
     const nextX = Math.max(player.radius, Math.min(WORLD_WIDTH - player.radius, player.x + dx * player.speed));
-    if (!hitsObstacle(nextX, player.y, player.radius)) player.x = nextX;
+    if (!hitsSolid(nextX, player.y, player.radius)) player.x = nextX;
 
     const nextY = Math.max(player.radius, Math.min(WORLD_HEIGHT - player.radius, player.y + dy * player.speed));
-    if (!hitsObstacle(player.x, nextY, player.radius)) player.y = nextY;
+    if (!hitsSolid(player.x, nextY, player.radius)) player.y = nextY;
 
     if (player.hitFlash > 0) player.hitFlash--;
 
@@ -274,21 +593,23 @@ function update() {
         }
     }
 
-    // 5. Update Enemies (2-Step Corner Pathfinding — Never Stuck Behind Walls!)
-    enemies.forEach((en) => {
+    // 5. Update Enemies (Container Pathfinding + Smooth Tangent Tree-Avoidance)
+    enemies.forEach((en, idx) => {
         const directAngle = Math.atan2(player.y - en.y, player.x - en.x);
         const dist = Math.hypot(player.x - en.x, player.y - en.y);
         const stopDist = en.type === 'ZOMBIE' ? 140 : 280;
 
-        const blockingWall = getBlockingObstacle(en.x, en.y, player.x, player.y, 6);
-        const canSee = (blockingWall === null);
+        const blockingWall = getBlockingObstacle(en.x, en.y, player.x, player.y, 12);
+        const blockingTree = getBlockingTree(en.x, en.y, player.x, player.y, 4);
+        const canSee = (blockingWall === null && blockingTree === null);
 
         if (dist > stopDist || !canSee) {
             let targetX = player.x;
             let targetY = player.y;
 
+            // Container Corner Pathfinding
             if (blockingWall) {
-                const margin = en.radius + 18;
+                const margin = en.radius + 20;
                 const corners = [
                     { x: blockingWall.x - margin, y: blockingWall.y - margin },
                     { x: blockingWall.x + blockingWall.w + margin, y: blockingWall.y - margin },
@@ -296,19 +617,17 @@ function update() {
                     { x: blockingWall.x + blockingWall.w + margin, y: blockingWall.y + blockingWall.h + margin }
                 ];
 
-                // Step A: Pehle aisa corner dhundho jo enemy aur player dono ko saaf dikhe
                 let validCorners = corners.filter((c) => {
                     const dToEn = Math.hypot(c.x - en.x, c.y - en.y);
                     return dToEn > 26 &&
-                        !getBlockingObstacle(en.x, en.y, c.x, c.y, 2) &&
-                        !getBlockingObstacle(c.x, c.y, player.x, player.y, 2);
+                        !getBlockingObstacle(en.x, en.y, c.x, c.y, 4) &&
+                        !getBlockingObstacle(c.x, c.y, player.x, player.y, 4);
                 });
 
-                // Step B: Agar enemy wall ke bilkul opposite side hai, toh pehle dikhne wale next corner par jao
                 if (validCorners.length === 0) {
                     validCorners = corners.filter((c) => {
                         const dToEn = Math.hypot(c.x - en.x, c.y - en.y);
-                        return dToEn > 26 && !getBlockingObstacle(en.x, en.y, c.x, c.y, 2);
+                        return dToEn > 26 && !getBlockingObstacle(en.x, en.y, c.x, c.y, 4);
                     });
                 }
 
@@ -327,12 +646,47 @@ function update() {
                 }
             }
 
-            const moveAngle = Math.atan2(targetY - en.y, targetX - en.x);
-            const nx = Math.max(en.radius, Math.min(WORLD_WIDTH - en.radius, en.x + Math.cos(moveAngle) * en.speed));
-            const ny = Math.max(en.radius, Math.min(WORLD_HEIGHT - en.radius, en.y + Math.sin(moveAngle) * en.speed));
+            let moveAngle = Math.atan2(targetY - en.y, targetX - en.x);
 
-            if (!hitsObstacle(nx, en.y, en.radius)) en.x = nx;
-            if (!hitsObstacle(en.x, ny, en.radius)) en.y = ny;
+            // Smooth Tangent Avoidance around Trees (commits to one side, never vibrates!)
+            const aheadX = en.x + Math.cos(moveAngle) * (en.radius + 14);
+            const aheadY = en.y + Math.sin(moveAngle) * (en.radius + 14);
+            const nearTree = hitsTree(aheadX, aheadY, en.radius);
+
+            if (nearTree) {
+                const toTree = Math.atan2(nearTree.y - en.y, nearTree.x - en.x);
+                if (en.steerTimer <= 0) {
+                    // Pick whichever side of the tree is closer to the player
+                    let diff = directAngle - toTree;
+                    while (diff > Math.PI) diff -= Math.PI * 2;
+                    while (diff < -Math.PI) diff += Math.PI * 2;
+                    en.steerDir = diff >= 0 ? 1 : -1;
+                    en.steerTimer = 24;
+                }
+                moveAngle = toTree + en.steerDir * (Math.PI * 0.58);
+            } else if (en.steerTimer > 0) {
+                en.steerTimer--;
+            }
+
+            let vx = Math.cos(moveAngle) * en.speed;
+            let vy = Math.sin(moveAngle) * en.speed;
+
+            // Gentle enemy-to-enemy separation
+            for (let j = 0; j < enemies.length; j++) {
+                if (j === idx) continue;
+                const other = enemies[j];
+                const d = Math.hypot(en.x - other.x, en.y - other.y);
+                if (d > 0 && d < 46) {
+                    vx += ((en.x - other.x) / d) * 0.9;
+                    vy += ((en.y - other.y) / d) * 0.9;
+                }
+            }
+
+            const nx = Math.max(en.radius, Math.min(WORLD_WIDTH - en.radius, en.x + vx));
+            const ny = Math.max(en.radius, Math.min(WORLD_HEIGHT - en.radius, en.y + vy));
+
+            if (!hitsSolid(nx, en.y, en.radius)) en.x = nx;
+            if (!hitsSolid(en.x, ny, en.radius)) en.y = ny;
 
             en.angle = canSee ? directAngle : moveAngle;
             en.walkCycle += en.type === 'ZOMBIE' ? 0.16 : 0.2;
@@ -342,7 +696,6 @@ function update() {
 
         if (en.muzzleFlash > 0) en.muzzleFlash--;
 
-        // Sirf tabhi shoot karo jab player saaf dikhe
         en.fireCooldown--;
         if (en.fireCooldown <= 0 && dist < 850 && canSee) {
             if (bullets.length >= MAX_BULLETS) bullets.shift();
@@ -385,7 +738,7 @@ function update() {
             bounced = true;
         }
 
-        // Obstacle Bounce
+        // Container Bounce
         const hitObs = hitsObstacle(b.x, b.y, b.radius);
         if (hitObs) {
             if (prevX + b.radius <= hitObs.x || prevX - b.radius >= hitObs.x + hitObs.w) {
@@ -398,6 +751,14 @@ function update() {
             bounced = true;
         }
 
+        // Tree Trunk Hit
+        const hitT = hitsTree(b.x, b.y, b.radius);
+        if (hitT) {
+            createSparks(b.x, b.y, '#2ea35c', 5);
+            bullets.splice(i, 1);
+            continue;
+        }
+
         if (bounced) {
             b.bounces++;
             createSparks(b.x, b.y, b.deflected ? '#00f3ff' : (b.toxic ? '#66ff33' : '#ffaa00'), 4);
@@ -407,19 +768,21 @@ function update() {
             }
         }
 
-        // Shield Deflection
+        // Tighter Shield Deflection
         const distToPlayer = Math.hypot(b.x - player.x, b.y - player.y);
-        if (!b.deflected && distToPlayer <= player.shieldRadius + b.radius && distToPlayer >= player.radius) {
+        if (!b.deflected && distToPlayer <= player.shieldRadius + b.radius + 5 && distToPlayer >= player.radius - 6) {
             const bulletAngle = Math.atan2(b.y - player.y, b.x - player.x);
             let angleDiff = Math.abs(bulletAngle - player.shieldAngle);
             if (angleDiff > Math.PI) angleDiff = Math.PI * 2 - angleDiff;
 
-            if (angleDiff <= player.shieldArc / 2) {
+            if (angleDiff <= player.shieldArc / 2 + 0.08) {
                 b.deflected = true;
                 b.toxic = false;
                 const spd = Math.hypot(b.vx, b.vy) * 1.35;
                 b.vx = Math.cos(player.shieldAngle) * spd;
                 b.vy = Math.sin(player.shieldAngle) * spd;
+                b.x = player.x + Math.cos(player.shieldAngle) * (player.shieldRadius + b.radius + 2);
+                b.y = player.y + Math.sin(player.shieldAngle) * (player.shieldRadius + b.radius + 2);
                 b.bounces = 0;
                 createSparks(b.x, b.y, '#00f3ff', 10);
                 continue;
@@ -696,8 +1059,8 @@ function drawMiniMap() {
     ctx.lineWidth = 2;
     ctx.strokeRect(mx, my, mw, mh);
 
-    ctx.fillStyle = 'rgba(0, 243, 255, 0.35)';
     obstacles.forEach((o) => {
+        ctx.fillStyle = o.light;
         ctx.fillRect(mx + o.x * sx, my + o.y * sy, o.w * sx, o.h * sy);
     });
 
@@ -760,31 +1123,17 @@ function draw() {
     ctx.save();
     ctx.translate(-camera.x, -camera.y);
 
-    // Neon Floor Grid
-    ctx.strokeStyle = 'rgba(0, 243, 255, 0.08)';
-    ctx.lineWidth = 1;
-    const grid = 80;
-    const startX = Math.floor(camera.x / grid) * grid;
-    const startY = Math.floor(camera.y / grid) * grid;
-    for (let gx = startX; gx <= camera.x + canvas.width; gx += grid) {
-        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, WORLD_HEIGHT); ctx.stroke();
-    }
-    for (let gy = startY; gy <= camera.y + canvas.height; gy += grid) {
-        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(WORLD_WIDTH, gy); ctx.stroke();
-    }
+    // Draw Cached Neon City Road + Trees Floor (Instant 60 FPS!)
+    ctx.drawImage(floorCanvas, 0, 0);
 
     // Arena Outer Wall
     ctx.strokeStyle = '#00f3ff';
-    ctx.lineWidth = 6;
+    ctx.lineWidth = 8;
     ctx.strokeRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
-    // Cover Crates
+    // Multi-Color Shipping Containers
     obstacles.forEach((o) => {
-        ctx.fillStyle = '#12182b';
-        ctx.fillRect(o.x, o.y, o.w, o.h);
-        ctx.strokeStyle = '#00f3ff';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(o.x, o.y, o.w, o.h);
+        drawContainer(o);
     });
 
     // Particles
