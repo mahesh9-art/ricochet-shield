@@ -14,14 +14,12 @@ const camera = { x: 0, y: 0 };
 
 const UI_FONT = '"Comic Sans MS", "Comic Sans", cursive';
 
-// helper for rounded boxes
 function roundBox(x, y, w, h, r = 12) {
   const rad = Math.min(r, w / 2, h / 2);
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, rad);
 }
 
-// text ko maxWidth ke andar fit rakhne ke liye
 function fitText(text, x, y, maxWidth, baseSize, bold = true) {
   let size = baseSize;
   ctx.font = `${bold ? 'bold ' : ''}${size}px ${UI_FONT}`;
@@ -32,7 +30,7 @@ function fitText(text, x, y, maxWidth, baseSize, bold = true) {
   ctx.fillText(text, x, y);
 }
 
-// background map ek baar bake kar liya taaki lag na ho
+// floor + trees ek baar bake kar liye taaki fps mast rahe
 const floorCanvas = document.createElement('canvas');
 floorCanvas.width = WORLD_WIDTH;
 floorCanvas.height = WORLD_HEIGHT;
@@ -321,11 +319,126 @@ function drawGunIcon(gun, cx, cy) {
   ctx.restore();
 }
 
+// 3D faceted blue gem diamond
+function drawDiamondShape(cx, cy, size) {
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  const w = size * 1.15;
+  const topW = size * 0.48;
+  const topY = -size * 0.85;
+  const crownBaseY = -size * 0.25;
+  const girdleY = -size * 0.05;
+  const botY = size * 0.92;
+
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+  ctx.beginPath();
+  ctx.moveTo(-topW + 2, topY + 3);
+  ctx.lineTo(topW + 2, topY + 3);
+  ctx.lineTo(w + 2, girdleY + 3);
+  ctx.lineTo(2, botY + 3);
+  ctx.lineTo(-w + 2, girdleY + 3);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#7dd3fc';
+  ctx.beginPath();
+  ctx.moveTo(-topW, topY);
+  ctx.lineTo(topW, topY);
+  ctx.lineTo(topW * 0.85, crownBaseY);
+  ctx.lineTo(-topW * 0.85, crownBaseY);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#93e5ff';
+  ctx.beginPath();
+  ctx.moveTo(-topW, topY);
+  ctx.lineTo(-topW * 0.85, crownBaseY);
+  ctx.lineTo(-w, girdleY);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#5bb5f0';
+  ctx.beginPath();
+  ctx.moveTo(-topW * 0.85, crownBaseY);
+  ctx.lineTo(topW * 0.85, crownBaseY);
+  ctx.lineTo(topW * 1.15, girdleY);
+  ctx.lineTo(-topW * 1.15, girdleY);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#2b6cb0';
+  ctx.beginPath();
+  ctx.moveTo(topW, topY);
+  ctx.lineTo(w, girdleY);
+  ctx.lineTo(topW * 0.85, crownBaseY);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#60a5fa';
+  ctx.beginPath();
+  ctx.moveTo(-w, girdleY);
+  ctx.lineTo(-topW * 1.15, girdleY);
+  ctx.lineTo(0, botY);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#3b82f6';
+  ctx.beginPath();
+  ctx.moveTo(-topW * 1.15, girdleY);
+  ctx.lineTo(topW * 1.15, girdleY);
+  ctx.lineTo(0, botY);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#1d4ed8';
+  ctx.beginPath();
+  ctx.moveTo(topW * 1.15, girdleY);
+  ctx.lineTo(w, girdleY);
+  ctx.lineTo(0, botY);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(224, 242, 254, 0.75)';
+  ctx.lineWidth = Math.max(0.8, size * 0.08);
+  ctx.beginPath();
+  ctx.moveTo(-topW, topY);
+  ctx.lineTo(topW, topY);
+  ctx.lineTo(w, girdleY);
+  ctx.lineTo(0, botY);
+  ctx.lineTo(-w, girdleY);
+  ctx.closePath();
+  ctx.moveTo(-w, girdleY);
+  ctx.lineTo(w, girdleY);
+  ctx.moveTo(-topW * 0.85, crownBaseY);
+  ctx.lineTo(topW * 0.85, crownBaseY);
+  ctx.moveTo(-topW * 1.15, girdleY);
+  ctx.lineTo(0, botY);
+  ctx.moveTo(topW * 1.15, girdleY);
+  ctx.lineTo(0, botY);
+  ctx.stroke();
+
+  const spX = -topW * 0.85;
+  const spY = crownBaseY;
+  const spR = size * 0.28;
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = Math.max(1, size * 0.09);
+  ctx.beginPath();
+  ctx.moveTo(spX - spR, spY);
+  ctx.lineTo(spX + spR, spY);
+  ctx.moveTo(spX, spY - spR);
+  ctx.lineTo(spX, spY + spR);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
 const CHARACTERS = [
   {
     id: 'vigor',
     name: 'VIGOR',
     tag: 'SHIELD VANGUARD',
+    currency: 'COIN',
     cost: 0,
     speed: 5.2,
     shieldArc: Math.PI * 0.65,
@@ -338,6 +451,7 @@ const CHARACTERS = [
     id: 'sakura',
     name: 'SAKURA',
     tag: 'SWIFT STRIKER',
+    currency: 'COIN',
     cost: 300,
     speed: 6.1,
     shieldArc: Math.PI * 0.68,
@@ -350,7 +464,8 @@ const CHARACTERS = [
     id: 'yuna',
     name: 'YUNA',
     tag: 'AEGIS BASTION',
-    cost: 550,
+    currency: 'DIAMOND',
+    cost: 4,
     speed: 5.4,
     shieldArc: Math.PI * 0.85,
     deflectBoost: 1.45,
@@ -362,7 +477,8 @@ const CHARACTERS = [
     id: 'falcon',
     name: 'BLAZING FALCON',
     tag: 'INTERCEPTOR',
-    cost: 850,
+    currency: 'DIAMOND',
+    cost: 7,
     speed: 6.5,
     shieldArc: Math.PI * 0.72,
     deflectBoost: 1.65,
@@ -372,18 +488,19 @@ const CHARACTERS = [
   }
 ];
 
+// 1st gun (Pulse Pistol) bhi locked rahega aur 100 coins se buy karna padega
 const GUNS = [
-  { id: 'pulse_pistol', slot: 1, name: 'PULSE PISTOL', tag: 'STARTER BLASTER', cost: 0, pellets: 1, spread: 0, speedMult: 1.15, fireDelay: 18, bulletSpeed: 10.5, maxBounces: 3, scoreBonus: 0, slowEnemies: false, color: '#00f3ff', desc: 'Reliable starter shot & clean bounce.' },
-  { id: 'twin_striker', slot: 2, name: 'TWIN STRIKER', tag: 'DUAL SPLIT', cost: 150, pellets: 2, spread: 0.14, speedMult: 1.2, fireDelay: 20, bulletSpeed: 11.0, maxBounces: 3, scoreBonus: 25, slowEnemies: false, color: '#38bdf8', desc: 'Fires 2 angled bolts per shot.' },
-  { id: 'rail_ricochet', slot: 3, name: 'RAIL RICOCHET', tag: 'HIGH BOUNCE', cost: 300, pellets: 1, spread: 0, speedMult: 1.55, fireDelay: 22, bulletSpeed: 14.5, maxBounces: 5, scoreBonus: 50, slowEnemies: false, color: '#22d3ee', desc: 'Fast bolt with up to 5 bounces.' },
-  { id: 'scatter_cannon', slot: 4, name: 'SCATTER CANNON', tag: '3-WAY BURST', cost: 450, pellets: 3, spread: 0.18, speedMult: 1.15, fireDelay: 25, bulletSpeed: 10.5, maxBounces: 3, scoreBonus: 60, slowEnemies: false, color: '#fb923c', desc: '3-pellet spread for close crowds.' },
-  { id: 'plasma_ripper', slot: 5, name: 'PLASMA RIPPER', tag: 'RAPID PLASMA', cost: 650, pellets: 2, spread: 0.09, speedMult: 1.45, fireDelay: 16, bulletSpeed: 13.0, maxBounces: 4, scoreBonus: 85, slowEnemies: false, color: '#e879f9', desc: 'Quick plasma stream with 4 bounces.' },
-  { id: 'cryo_volt', slot: 6, name: 'CRYO VOLT', tag: 'SLOW FIELD', cost: 850, pellets: 2, spread: 0.12, speedMult: 1.35, fireDelay: 18, bulletSpeed: 12.0, maxBounces: 4, scoreBonus: 95, slowEnemies: true, color: '#67e8f9', desc: 'Slows down hit enemies briefly.' },
-  { id: 'solar_lance', slot: 7, name: 'SOLAR LANCE', tag: 'HYPER TRIO', cost: 1100, pellets: 3, spread: 0.1, speedMult: 1.65, fireDelay: 19, bulletSpeed: 15.0, maxBounces: 5, scoreBonus: 120, slowEnemies: false, color: '#facc15', desc: '3-way high speed lance shots.' },
-  { id: 'omega_sovereign', slot: 8, name: 'OMEGA SOVEREIGN', tag: '4X CRYO-ORBS', cost: 1500, pellets: 4, spread: 0.15, speedMult: 1.6, fireDelay: 15, bulletSpeed: 14.5, maxBounces: 6, scoreBonus: 160, slowEnemies: true, color: '#f43f5e', desc: '4-shot heavy ricochet + slow.' }
+  { id: 'pulse_pistol', slot: 1, name: 'PULSE PISTOL', tag: 'STARTER BLASTER', currency: 'COIN', cost: 100, pellets: 1, spread: 0, speedMult: 1.15, fireDelay: 18, bulletSpeed: 10.5, maxBounces: 3, scoreBonus: 0, slowEnemies: false, color: '#00f3ff', desc: 'Reliable starter shot & clean bounce.' },
+  { id: 'twin_striker', slot: 2, name: 'TWIN STRIKER', tag: 'DUAL SPLIT', currency: 'COIN', cost: 200, pellets: 2, spread: 0.14, speedMult: 1.2, fireDelay: 20, bulletSpeed: 11.0, maxBounces: 3, scoreBonus: 25, slowEnemies: false, color: '#38bdf8', desc: 'Fires 2 angled bolts per shot.' },
+  { id: 'rail_ricochet', slot: 3, name: 'RAIL RICOCHET', tag: 'HIGH BOUNCE', currency: 'COIN', cost: 350, pellets: 1, spread: 0, speedMult: 1.55, fireDelay: 22, bulletSpeed: 14.5, maxBounces: 5, scoreBonus: 50, slowEnemies: false, color: '#22d3ee', desc: 'Fast bolt with up to 5 bounces.' },
+  { id: 'scatter_cannon', slot: 4, name: 'SCATTER CANNON', tag: '3-WAY BURST', currency: 'COIN', cost: 500, pellets: 3, spread: 0.18, speedMult: 1.15, fireDelay: 25, bulletSpeed: 10.5, maxBounces: 3, scoreBonus: 60, slowEnemies: false, color: '#fb923c', desc: '3-pellet spread for close crowds.' },
+  { id: 'plasma_ripper', slot: 5, name: 'PLASMA RIPPER', tag: 'RAPID PLASMA', currency: 'DIAMOND', cost: 3, pellets: 2, spread: 0.09, speedMult: 1.45, fireDelay: 16, bulletSpeed: 13.0, maxBounces: 4, scoreBonus: 85, slowEnemies: false, color: '#e879f9', desc: 'Quick plasma stream with 4 bounces.' },
+  { id: 'cryo_volt', slot: 6, name: 'CRYO VOLT', tag: 'SLOW FIELD', currency: 'DIAMOND', cost: 5, pellets: 2, spread: 0.12, speedMult: 1.35, fireDelay: 18, bulletSpeed: 12.0, maxBounces: 4, scoreBonus: 95, slowEnemies: true, color: '#67e8f9', desc: 'Slows down hit enemies briefly.' },
+  { id: 'solar_lance', slot: 7, name: 'SOLAR LANCE', tag: 'HYPER TRIO', currency: 'DIAMOND', cost: 8, pellets: 3, spread: 0.1, speedMult: 1.65, fireDelay: 19, bulletSpeed: 15.0, maxBounces: 5, scoreBonus: 120, slowEnemies: false, color: '#facc15', desc: '3-way high speed lance shots.' },
+  { id: 'omega_sovereign', slot: 8, name: 'OMEGA SOVEREIGN', tag: '4X CRYO-ORBS', currency: 'DIAMOND', cost: 12, pellets: 4, spread: 0.15, speedMult: 1.6, fireDelay: 15, bulletSpeed: 14.5, maxBounces: 6, scoreBonus: 160, slowEnemies: true, color: '#f43f5e', desc: '4-shot heavy ricochet + slow.' }
 ];
 
-const SAVE_KEY = 'ricochet_shield_save_v3';
+const SAVE_KEY = 'ricochet_shield_save_v5';
 
 function loadSaveData() {
   try {
@@ -391,27 +508,30 @@ function loadSaveData() {
     if (!raw) {
       return {
         coins: 400,
+        diamonds: 2,
         unlockedChars: ['vigor'],
         selectedCharId: 'vigor',
-        unlockedGuns: ['pulse_pistol'],
-        selectedGunId: 'pulse_pistol'
+        unlockedGuns: [],
+        selectedGunId: ''
       };
     }
     const p = JSON.parse(raw);
     return {
       coins: typeof p.coins === 'number' ? p.coins : 400,
+      diamonds: typeof p.diamonds === 'number' ? p.diamonds : 2,
       unlockedChars: Array.isArray(p.unlockedChars) && p.unlockedChars.length ? p.unlockedChars : ['vigor'],
       selectedCharId: p.selectedCharId || 'vigor',
-      unlockedGuns: Array.isArray(p.unlockedGuns) && p.unlockedGuns.length ? p.unlockedGuns : ['pulse_pistol'],
-      selectedGunId: p.selectedGunId || 'pulse_pistol'
+      unlockedGuns: Array.isArray(p.unlockedGuns) ? p.unlockedGuns : [],
+      selectedGunId: typeof p.selectedGunId === 'string' ? p.selectedGunId : ''
     };
   } catch {
     return {
       coins: 400,
+      diamonds: 2,
       unlockedChars: ['vigor'],
       selectedCharId: 'vigor',
-      unlockedGuns: ['pulse_pistol'],
-      selectedGunId: 'pulse_pistol'
+      unlockedGuns: [],
+      selectedGunId: ''
     };
   }
 }
@@ -420,6 +540,7 @@ function saveProgress() {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       coins: walletCoins,
+      diamonds: walletDiamonds,
       unlockedChars: unlockedCharIds,
       selectedCharId,
       unlockedGuns: unlockedGunIds,
@@ -430,6 +551,7 @@ function saveProgress() {
 
 let {
   coins: walletCoins,
+  diamonds: walletDiamonds,
   unlockedChars: unlockedCharIds,
   selectedCharId,
   unlockedGuns: unlockedGunIds,
@@ -438,10 +560,11 @@ let {
 
 function resetSaveData() {
   walletCoins = 400;
+  walletDiamonds = 2;
   unlockedCharIds = ['vigor'];
   selectedCharId = 'vigor';
-  unlockedGunIds = ['pulse_pistol'];
-  selectedGunId = 'pulse_pistol';
+  unlockedGunIds = [];
+  selectedGunId = '';
   saveProgress();
   applySelectedCharacterStats();
   showStatus('Save reset! Only VIGOR unlocked.');
@@ -452,17 +575,53 @@ function getSelectedCharacter() {
 }
 
 function getSelectedGun() {
-  return GUNS.find((g) => g.id === selectedGunId) || GUNS[0];
+  if (!selectedGunId || !unlockedGunIds.includes(selectedGunId)) return null;
+  return GUNS.find((g) => g.id === selectedGunId) || null;
 }
 
 let gameState = 'MENU';
 let menuStep = 'TITLE'; // 'TITLE' -> 'CHAR_SELECT' -> 'DIFFICULTY' -> 'GUN_SHOP'
+let settingsOpen = false;
+let gamePaused = false;
+let controlMode = 'POINTER_LOCK'; // 'POINTER_LOCK' | 'FREE_CURSOR'
 let score = 0;
 let gameStartTime = 0;
 let currentDifficulty = 'MEDIUM';
 let statusBanner = '';
 let statusBannerTimer = 0;
 let gunFireCooldown = 0;
+
+function isPointerLockedNow() {
+  return document.pointerLockElement === canvas;
+}
+
+function requestGamePointerLock() {
+  if (controlMode !== 'POINTER_LOCK' || gameState !== 'PLAYING' || settingsOpen || gamePaused) return;
+  if (canvas && canvas.requestPointerLock && !isPointerLockedNow()) {
+    try {
+      canvas.requestPointerLock();
+    } catch {}
+  }
+}
+
+function releaseGamePointerLock() {
+  if (document.exitPointerLock && isPointerLockedNow()) {
+    try {
+      document.exitPointerLock();
+    } catch {}
+  }
+}
+
+function setPausedState(paused) {
+  if (gameState !== 'PLAYING') return;
+  gamePaused = paused;
+  mouse.isDown = false;
+  if (gamePaused) {
+    releaseGamePointerLock();
+  } else if (controlMode === 'POINTER_LOCK') {
+    requestGamePointerLock();
+  }
+}
 
 const skills = {
   surgeActiveTimer: 0,
@@ -569,10 +728,12 @@ applySelectedCharacterStats();
 
 let enemies = [];
 let bullets = [];
+let diamondDrops = [];
 let respawnQueue = [];
 let particles = [];
 const MAX_PARTICLES = 80;
 const MAX_BULLETS = 150;
+const MAX_DIAMONDS = 40;
 
 const keys = {};
 const mouse = { x: canvas.width / 2, y: canvas.height / 2, isDown: false };
@@ -584,9 +745,11 @@ function registerButton(id, x, y, w, h, onClick) {
 }
 
 function fireEquippedGun() {
-  if (gameState !== 'PLAYING' || gunFireCooldown > 0) return;
+  if (gameState !== 'PLAYING' || gamePaused || gunFireCooldown > 0) return;
 
   const gun = getSelectedGun();
+  if (!gun) return;
+
   const aimAngle = player.shieldAngle;
   const muzzleX = player.x + Math.cos(aimAngle) * 28;
   const muzzleY = player.y + Math.sin(aimAngle) * 28;
@@ -615,6 +778,17 @@ function fireEquippedGun() {
   gunFireCooldown = gun.fireDelay;
 }
 
+function spawnDiamondDrop(x, y) {
+  if (diamondDrops.length >= MAX_DIAMONDS) diamondDrops.shift();
+  diamondDrops.push({
+    x,
+    y,
+    radius: 13,
+    amount: 1,
+    bob: Math.random() * Math.PI * 2
+  });
+}
+
 function handleCharacterSelectOrBuy(ch) {
   if (unlockedCharIds.includes(ch.id)) {
     selectedCharId = ch.id;
@@ -623,6 +797,21 @@ function handleCharacterSelectOrBuy(ch) {
     showStatus(`${ch.name} equipped!`);
     return;
   }
+
+  if (ch.currency === 'DIAMOND') {
+    if (walletDiamonds >= ch.cost) {
+      walletDiamonds -= ch.cost;
+      unlockedCharIds.push(ch.id);
+      selectedCharId = ch.id;
+      applySelectedCharacterStats();
+      saveProgress();
+      showStatus(`Unlocked ${ch.name} with ${ch.cost} Diamonds!`);
+    } else {
+      showStatus(`Need ${ch.cost - walletDiamonds} more Diamonds for ${ch.name}`);
+    }
+    return;
+  }
+
   if (walletCoins >= ch.cost) {
     walletCoins -= ch.cost;
     unlockedCharIds.push(ch.id);
@@ -642,6 +831,20 @@ function handleGunSelectOrBuy(gun) {
     showStatus(`Equipped ${gun.name}!`);
     return;
   }
+
+  if (gun.currency === 'DIAMOND') {
+    if (walletDiamonds >= gun.cost) {
+      walletDiamonds -= gun.cost;
+      unlockedGunIds.push(gun.id);
+      selectedGunId = gun.id;
+      saveProgress();
+      showStatus(`Unlocked ${gun.name} with ${gun.cost} Diamonds!`);
+    } else {
+      showStatus(`Need ${gun.cost - walletDiamonds} more Diamonds for ${gun.name}`);
+    }
+    return;
+  }
+
   if (walletCoins >= gun.cost) {
     walletCoins -= gun.cost;
     unlockedGunIds.push(gun.id);
@@ -710,6 +913,11 @@ window.addEventListener('keydown', (e) => {
     }
   }
 
+  if (gameState === 'MENU' && settingsOpen) {
+    if (k === 'escape') settingsOpen = false;
+    return;
+  }
+
   if (gameState === 'MENU') {
     if (menuStep === 'TITLE' && (k === 'enter' || k === ' ')) {
       menuStep = 'CHAR_SELECT';
@@ -720,6 +928,14 @@ window.addEventListener('keydown', (e) => {
       if (k === 'enter') menuStep = 'GUN_SHOP';
     }
   } else if (gameState === 'PLAYING') {
+    if (k === 'p') {
+      setPausedState(!gamePaused);
+      return;
+    }
+    if (gamePaused) {
+      if (k === 'escape') setPausedState(false);
+      return;
+    }
     if (k === 'q') triggerAegisSurge();
     if (k === 'e') triggerShockwavePulse();
     const num = parseInt(k, 10);
@@ -746,18 +962,29 @@ window.addEventListener('keyup', (e) => {
 
 canvas.addEventListener('mousemove', (e) => {
   const rect = canvas.getBoundingClientRect();
-  mouse.x = e.clientX - rect.left;
-  mouse.y = e.clientY - rect.top;
+  if (controlMode === 'POINTER_LOCK' && isPointerLockedNow() && gameState === 'PLAYING' && !gamePaused) {
+    const sens = 1.35;
+    mouse.x = Math.max(0, Math.min(canvas.width, mouse.x + e.movementX * sens));
+    mouse.y = Math.max(0, Math.min(canvas.height, mouse.y + e.movementY * sens));
+  } else {
+    mouse.x = e.clientX - rect.left;
+    mouse.y = e.clientY - rect.top;
+  }
 });
 
 canvas.addEventListener('mousedown', (e) => {
   if (e.button !== 0) return;
   const rect = canvas.getBoundingClientRect();
-  mouse.x = e.clientX - rect.left;
-  mouse.y = e.clientY - rect.top;
+  if (!(controlMode === 'POINTER_LOCK' && isPointerLockedNow() && gameState === 'PLAYING')) {
+    mouse.x = e.clientX - rect.left;
+    mouse.y = e.clientY - rect.top;
+  }
   mouse.isDown = true;
 
-  if (gameState === 'PLAYING') {
+  if (gameState === 'PLAYING' && !gamePaused) {
+    if (controlMode === 'POINTER_LOCK' && !isPointerLockedNow()) {
+      requestGamePointerLock();
+    }
     const worldMouseX = mouse.x + camera.x;
     const worldMouseY = mouse.y + camera.y;
     if (Math.hypot(worldMouseX - player.x, worldMouseY - player.y) > 12) {
@@ -875,6 +1102,8 @@ function spawnEnemy() {
 function startGame(diff = currentDifficulty) {
   currentDifficulty = diff;
   gameState = 'PLAYING';
+  gamePaused = false;
+  settingsOpen = false;
   score = 0;
   gunFireCooldown = 0;
   gameStartTime = Date.now();
@@ -894,6 +1123,7 @@ function startGame(diff = currentDifficulty) {
 
   enemies = [];
   bullets = [];
+  diamondDrops = [];
   respawnQueue = [];
   particles = [];
 
@@ -904,6 +1134,9 @@ function startGame(diff = currentDifficulty) {
 
   camera.x = Math.max(0, Math.min(WORLD_WIDTH - canvas.width, player.x - canvas.width / 2));
   camera.y = Math.max(0, Math.min(WORLD_HEIGHT - canvas.height, player.y - canvas.height / 2));
+  mouse.x = canvas.width / 2;
+  mouse.y = canvas.height / 2;
+  requestGamePointerLock();
 }
 
 function createSparks(x, y, color, count = 8) {
@@ -928,12 +1161,20 @@ function update() {
     if (statusBannerTimer === 0) statusBanner = '';
   }
 
-  if (gameState !== 'PLAYING') return;
+  if (gameState !== 'PLAYING' || gamePaused) return;
 
   if (gunFireCooldown > 0) gunFireCooldown--;
 
   const cfg = DIFFICULTIES[currentDifficulty];
   const gun = getSelectedGun();
+  const deflectPellets = gun ? gun.pellets : 1;
+  const deflectSpread = gun ? gun.spread : 0;
+  const deflectSpeedMult = gun ? gun.speedMult : 1.15;
+  const deflectMaxBounces = gun ? gun.maxBounces : 3;
+  const deflectSlow = gun ? gun.slowEnemies : false;
+  const deflectColor = gun ? gun.color : getSelectedCharacter().accent;
+  const deflectBonus = gun ? gun.scoreBonus : 0;
+
   const now = Date.now();
   const elapsedSec = (now - gameStartTime) / 1000;
 
@@ -992,6 +1233,18 @@ function update() {
   if (!hitsSolid(player.x, nextY, player.radius)) player.y = nextY;
 
   if (player.hitFlash > 0) player.hitFlash--;
+
+  for (let dIdx = diamondDrops.length - 1; dIdx >= 0; dIdx--) {
+    const dm = diamondDrops[dIdx];
+    dm.bob += 0.08;
+    if (Math.hypot(dm.x - player.x, dm.y - player.y) < player.radius + dm.radius + 8) {
+      walletDiamonds += dm.amount;
+      saveProgress();
+      createSparks(dm.x, dm.y, '#38bdf8', 10);
+      showStatus('+1 DIAMOND!');
+      diamondDrops.splice(dIdx, 1);
+    }
+  }
 
   const targetCamX = Math.max(0, Math.min(WORLD_WIDTH - canvas.width, player.x - canvas.width / 2));
   const targetCamY = Math.max(0, Math.min(WORLD_HEIGHT - canvas.height, player.y - canvas.height / 2));
@@ -1186,33 +1439,32 @@ function update() {
       if (angleDiff > Math.PI) angleDiff = Math.PI * 2 - angleDiff;
 
       if (angleDiff <= effectiveArc / 2 + 0.08) {
-        const baseSpd = Math.hypot(b.vx, b.vy) * effectiveDeflectBoost * gun.speedMult;
+        const baseSpd = Math.hypot(b.vx, b.vy) * effectiveDeflectBoost * deflectSpeedMult;
         const spawnX = player.x + Math.cos(player.shieldAngle) * (player.shieldRadius + b.radius + 2);
         const spawnY = player.y + Math.sin(player.shieldAngle) * (player.shieldRadius + b.radius + 2);
 
         toRemove.add(i);
 
-        const count = gun.pellets;
-        for (let pIdx = 0; pIdx < count; pIdx++) {
+        for (let pIdx = 0; pIdx < deflectPellets; pIdx++) {
           if (bullets.length >= MAX_BULLETS) bullets.shift();
-          const offsetAngle = count === 1 ? 0 : (pIdx - (count - 1) / 2) * gun.spread;
+          const offsetAngle = deflectPellets === 1 ? 0 : (pIdx - (deflectPellets - 1) / 2) * deflectSpread;
           const aimAng = player.shieldAngle + offsetAngle;
           bullets.push({
             x: spawnX,
             y: spawnY,
             vx: Math.cos(aimAng) * baseSpd,
             vy: Math.sin(aimAng) * baseSpd,
-            radius: gun.id === 'omega_sovereign' ? 7 : 6,
+            radius: gun && gun.id === 'omega_sovereign' ? 7 : 6,
             deflected: true,
             fromPlayerGun: false,
             toxic: false,
             bounces: 0,
-            maxBounces: gun.maxBounces,
-            slowOnHit: gun.slowEnemies,
-            color: gun.color
+            maxBounces: deflectMaxBounces,
+            slowOnHit: deflectSlow,
+            color: deflectColor
           });
         }
-        createSparks(spawnX, spawnY, gun.color, 10);
+        createSparks(spawnX, spawnY, deflectColor, 10);
         continue;
       }
     }
@@ -1224,6 +1476,8 @@ function update() {
       toRemove.add(i);
       if (player.hp <= 0) {
         player.hp = 0;
+        gamePaused = false;
+        releaseGamePointerLock();
         gameState = 'GAMEOVER';
       }
       continue;
@@ -1254,10 +1508,11 @@ function update() {
             en.slowTimer = 140;
           }
           createSparks(en.x, en.y, b.color || '#00f3ff', 14);
+          spawnDiamondDrop(en.x, en.y);
           enemies.splice(j, 1);
-          const pts = 100 + b.bounces * 50 + gun.scoreBonus;
+          const pts = 100 + b.bounces * 50 + deflectBonus;
           score += pts;
-          const earnedCoins = Math.max(10, Math.round((15 + b.bounces * 10 + gun.scoreBonus * 0.25) * cfg.coinMult));
+          const earnedCoins = Math.max(10, Math.round((15 + b.bounces * 10 + deflectBonus * 0.25) * cfg.coinMult));
           walletCoins += earnedCoins;
           saveProgress();
           hitEnemy = true;
@@ -1483,10 +1738,11 @@ function drawPixelHealthBar(x, y, hp, maxHp) {
 
   const ch = getSelectedCharacter();
   const gun = getSelectedGun();
+  const gunLabel = gun ? gun.name : 'NO GUN (SHIELD ONLY)';
   ctx.fillStyle = '#ffffff';
   ctx.font = `bold 13px ${UI_FONT}`;
   ctx.textAlign = 'left';
-  ctx.fillText(`${ch.name} HP ${hp}/${maxHp} | ${gun.name}`, bx + 4, by + bh + 18);
+  ctx.fillText(`${ch.name} HP ${hp}/${maxHp} | ${gunLabel}`, bx + 4, by + bh + 18);
 
   const skY = by + bh + 38;
   const qReady = skills.surgeCooldown <= 0;
@@ -1529,6 +1785,11 @@ function drawMiniMap() {
     ctx.fill();
   });
 
+  diamondDrops.forEach((dm) => {
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(mx + dm.x * sx - 2, my + dm.y * sy - 2, 4, 4);
+  });
+
   enemies.forEach((en) => {
     ctx.fillStyle = en.type === 'ZOMBIE' ? '#66ff33' : '#ff3366';
     ctx.beginPath();
@@ -1548,10 +1809,301 @@ function drawMiniMap() {
   ctx.stroke();
 }
 
+function drawMenuSettingsButton() {
+  const sx = 24;
+  const sy = 20;
+  const sw = 144;
+  const sh = 36;
+
+  ctx.fillStyle = settingsOpen ? 'rgba(0, 243, 255, 0.24)' : 'rgba(15, 23, 42, 0.90)';
+  roundBox(sx, sy, sw, sh, 10);
+  ctx.fill();
+  ctx.strokeStyle = '#00f3ff';
+  ctx.lineWidth = 2;
+  roundBox(sx, sy, sw, sh, 10);
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#00f3ff';
+  fitText('⚙ SETTINGS', sx + sw / 2, sy + 23, sw - 16, 13, true);
+  ctx.textAlign = 'left';
+
+  registerButton('btn-settings-open', sx, sy, sw, sh, () => {
+    settingsOpen = !settingsOpen;
+  });
+}
+
+function drawSettingsModal() {
+  if (!settingsOpen || gameState !== 'MENU') return;
+
+  ctx.fillStyle = 'rgba(4, 7, 15, 0.78)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const mw = Math.min(720, canvas.width - 48);
+  const mh = Math.min(520, canvas.height - 40);
+  const mx = (canvas.width - mw) / 2;
+  const my = (canvas.height - mh) / 2;
+
+  ctx.fillStyle = 'rgba(12, 18, 36, 0.96)';
+  roundBox(mx, my, mw, mh, 18);
+  ctx.fill();
+  ctx.strokeStyle = '#00f3ff';
+  ctx.lineWidth = 2.5;
+  roundBox(mx, my, mw, mh, 18);
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#00f3ff';
+  fitText('SETTINGS', mx + 24, my + 40, mw - 120, 24, true);
+
+  const clW = 86;
+  const clH = 32;
+  const clX = mx + mw - clW - 20;
+  const clY = my + 18;
+  ctx.fillStyle = 'rgba(255, 51, 85, 0.18)';
+  roundBox(clX, clY, clW, clH, 9);
+  ctx.fill();
+  ctx.strokeStyle = '#ff4d6d';
+  ctx.lineWidth = 1.8;
+  roundBox(clX, clY, clW, clH, 9);
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ff8fa3';
+  fitText('CLOSE', clX + clW / 2, clY + 21, clW - 10, 12, true);
+  registerButton('btn-settings-close', clX, clY, clW, clH, () => {
+    settingsOpen = false;
+  });
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#ffffff';
+  fitText('CONTROL MODE', mx + 24, my + 80, mw - 48, 15, true);
+
+  const modeW = (mw - 60) / 2;
+  const modeH = 42;
+  const m1X = mx + 24;
+  const m2X = m1X + modeW + 12;
+  const modeY = my + 92;
+
+  const lockActive = controlMode === 'POINTER_LOCK';
+  ctx.fillStyle = lockActive ? 'rgba(0, 255, 136, 0.18)' : 'rgba(255, 255, 255, 0.05)';
+  roundBox(m1X, modeY, modeW, modeH, 11);
+  ctx.fill();
+  ctx.strokeStyle = lockActive ? '#00ff88' : '#475569';
+  ctx.lineWidth = 2;
+  roundBox(m1X, modeY, modeW, modeH, 11);
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = lockActive ? '#00ff88' : '#cbd5e1';
+  fitText('MOUSE LOCKED IN GAME', m1X + modeW / 2, modeY + 26, modeW - 14, 12, true);
+  registerButton('mode-lock', m1X, modeY, modeW, modeH, () => {
+    controlMode = 'POINTER_LOCK';
+    showStatus('Control: Mouse Locked In Game');
+  });
+
+  const freeActive = controlMode === 'FREE_CURSOR';
+  ctx.fillStyle = freeActive ? 'rgba(0, 243, 255, 0.18)' : 'rgba(255, 255, 255, 0.05)';
+  roundBox(m2X, modeY, modeW, modeH, 11);
+  ctx.fill();
+  ctx.strokeStyle = freeActive ? '#00f3ff' : '#475569';
+  ctx.lineWidth = 2;
+  roundBox(m2X, modeY, modeW, modeH, 11);
+  ctx.stroke();
+  ctx.fillStyle = freeActive ? '#00f3ff' : '#cbd5e1';
+  fitText('FREE CURSOR AIM', m2X + modeW / 2, modeY + 26, modeW - 14, 12, true);
+  registerButton('mode-free', m2X, modeY, modeW, modeH, () => {
+    controlMode = 'FREE_CURSOR';
+    releaseGamePointerLock();
+    showStatus('Control: Free Cursor Aim');
+  });
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#ffffff';
+  fitText('DISPLAY', mx + 24, my + 162, mw - 48, 15, true);
+
+  const fsBtnW = 230;
+  const fsBtnH = 40;
+  const fsBtnX = mx + 24;
+  const fsBtnY = my + 174;
+  const isFs = !!document.fullscreenElement;
+  ctx.fillStyle = 'rgba(0, 243, 255, 0.14)';
+  roundBox(fsBtnX, fsBtnY, fsBtnW, fsBtnH, 11);
+  ctx.fill();
+  ctx.strokeStyle = '#00f3ff';
+  ctx.lineWidth = 2;
+  roundBox(fsBtnX, fsBtnY, fsBtnW, fsBtnH, 11);
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffffff';
+  fitText(isFs ? 'EXIT FULLSCREEN [F]' : 'ENTER FULLSCREEN [F]', fsBtnX + fsBtnW / 2, fsBtnY + 25, fsBtnW - 14, 12, true);
+  registerButton('settings-fs', fsBtnX, fsBtnY, fsBtnW, fsBtnH, () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    else document.exitFullscreen().catch(() => {});
+  });
+
+  const aboutX = mx + 24;
+  const aboutY = my + 228;
+  const aboutW = mw - 48;
+  const aboutH = Math.max(156, mh - (aboutY - my) - 20);
+
+  ctx.fillStyle = 'rgba(7, 11, 22, 0.88)';
+  roundBox(aboutX, aboutY, aboutW, aboutH, 14);
+  ctx.fill();
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 1.8;
+  roundBox(aboutX, aboutY, aboutW, aboutH, 14);
+  ctx.stroke();
+
+  const ch = getSelectedCharacter();
+  const gun = getSelectedGun();
+  const gunText = gun ? gun.name : 'None';
+  const innerW = aboutW - 32;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#ffaa00';
+  fitText('ABOUT THE GAME', aboutX + 16, aboutY + 28, innerW, 14, true);
+
+  ctx.fillStyle = '#e2e8f0';
+  fitText(`Game Mode: ${currentDifficulty} | Hero: ${ch.name} | Gun: ${gunText}`, aboutX + 16, aboutY + 56, innerW, 12, false);
+  fitText(`Controls: ${controlMode === 'POINTER_LOCK' ? 'Mouse Locked In Game' : 'Free Cursor'} + WASD + LMB`, aboutX + 16, aboutY + 80, innerW, 12, false);
+  fitText('Maker: Mahesh Sikdar (@MasterWorkoutPlanYT / @TechOrbitPlay)', aboutX + 16, aboutY + 106, innerW, 12, true);
+  fitText('Ricochet Shield — Indie 2D Top-Down Shield & Gun Action Game.', aboutX + 16, aboutY + 130, innerW, 12, false);
+}
+
+function drawPauseIconButton() {
+  const px = 22;
+  const py = 96;
+  const pw = 44;
+  const ph = 42;
+
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+  roundBox(px, py, pw, ph, 10);
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  roundBox(px, py, pw, ph, 10);
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffffff';
+  roundBox(px + 12, py + 10, 6, 22, 2);
+  ctx.fill();
+  roundBox(px + 26, py + 10, 6, 22, 2);
+  ctx.fill();
+
+  registerButton('btn-pause-toggle', px, py, pw, ph, () => {
+    setPausedState(!gamePaused);
+  });
+}
+
+function drawPauseModal() {
+  if (!gamePaused || gameState !== 'PLAYING') return;
+
+  ctx.fillStyle = 'rgba(4, 7, 15, 0.72)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const mw = Math.min(390, canvas.width - 48);
+  const mh = 345;
+  const mx = (canvas.width - mw) / 2;
+  const my = (canvas.height - mh) / 2;
+
+  ctx.fillStyle = 'rgba(24, 32, 46, 0.96)';
+  roundBox(mx, my, mw, mh, 18);
+  ctx.fill();
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 3;
+  roundBox(mx, my, mw, mh, 18);
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffffff';
+  fitText('PAUSED', canvas.width / 2, my + 48, mw - 80, 28, true);
+
+  const xSize = 32;
+  const xBtnX = mx + mw - xSize - 16;
+  const xBtnY = my + 18;
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+  roundBox(xBtnX, xBtnY, xSize, xSize, 8);
+  ctx.fill();
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 2;
+  roundBox(xBtnX, xBtnY, xSize, xSize, 8);
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  fitText('✕', xBtnX + xSize / 2, xBtnY + 22, xSize - 6, 15, true);
+  registerButton('pause-close-x', xBtnX, xBtnY, xSize, xSize, () => {
+    setPausedState(false);
+  });
+
+  const btnW = mw - 64;
+  const btnH = 54;
+  const btnX = mx + 32;
+  const startBtnY = my + 84;
+  const gap = 16;
+
+  ctx.fillStyle = 'rgba(45, 55, 72, 0.92)';
+  roundBox(btnX, startBtnY, btnW, btnH, 12);
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2.5;
+  roundBox(btnX, startBtnY, btnW, btnH, 12);
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  fitText('✓   RESUME', canvas.width / 2, startBtnY + 34, btnW - 24, 18, true);
+  registerButton('pause-resume', btnX, startBtnY, btnW, btnH, () => {
+    setPausedState(false);
+  });
+
+  const rY = startBtnY + btnH + gap;
+  ctx.fillStyle = 'rgba(45, 55, 72, 0.92)';
+  roundBox(btnX, rY, btnW, btnH, 12);
+  ctx.fill();
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 2;
+  roundBox(btnX, rY, btnW, btnH, 12);
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  fitText('↻   RESTART', canvas.width / 2, rY + 34, btnW - 24, 18, true);
+  registerButton('pause-restart', btnX, rY, btnW, btnH, () => {
+    startGame(currentDifficulty);
+  });
+
+  const eY = rY + (btnH + gap) * 2;
+  ctx.fillStyle = 'rgba(45, 55, 72, 0.92)';
+  roundBox(btnX, eY, btnW, btnH, 12);
+  ctx.fill();
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 2;
+  roundBox(btnX, eY, btnW, btnH, 12);
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  fitText('✕   EXIT', canvas.width / 2, eY + 34, btnW - 24, 18, true);
+  registerButton('pause-exit', btnX, eY, btnW, btnH, () => {
+    gamePaused = false;
+    releaseGamePointerLock();
+    menuStep = 'TITLE';
+    gameState = 'MENU';
+  });
+
+  ctx.textAlign = 'left';
+}
+
+function drawTopRightWallet(yCoins = 42, yDiamonds = 68) {
+  const rightMargin = 40;
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#ffd43b';
+  ctx.font = `bold 20px ${UI_FONT}`;
+  ctx.fillText(`COINS: ${walletCoins}`, canvas.width - rightMargin, yCoins);
+
+  const dText = `DIAMONDS: ${walletDiamonds}`;
+  ctx.fillStyle = '#60a5fa';
+  ctx.font = `bold 18px ${UI_FONT}`;
+  ctx.fillText(dText, canvas.width - rightMargin, yDiamonds);
+  const textW = ctx.measureText(dText).width;
+  drawDiamondShape(canvas.width - rightMargin - textW - 14, yDiamonds - 6, 8);
+  ctx.textAlign = 'left';
+}
+
 function drawStartupFlow() {
   uiButtons = [];
 
-  // piche wahi animated map chalega
   const t = Date.now() * 0.00025;
   const bgX = ((Math.sin(t) + 1) * 0.5) * Math.max(0, WORLD_WIDTH - canvas.width);
   const bgY = ((Math.cos(t * 0.8) + 1) * 0.5) * Math.max(0, WORLD_HEIGHT - canvas.height);
@@ -1564,31 +2116,8 @@ function drawStartupFlow() {
   ctx.fillStyle = 'rgba(6, 10, 22, 0.68)';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // top right coins + fullscreen button clean gap ke saath
-  const rightMargin = 40;
-  ctx.textAlign = 'right';
-  ctx.fillStyle = '#ffd43b';
-  ctx.font = `bold 20px ${UI_FONT}`;
-  ctx.fillText(`COINS: ${walletCoins}`, canvas.width - rightMargin, 38);
-
-  const fsW = 148;
-  const fsH = 34;
-  const fsX = canvas.width - fsW - rightMargin;
-  const fsY = 50;
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
-  roundBox(fsX, fsY, fsW, fsH, 10);
-  ctx.fill();
-  ctx.strokeStyle = '#00f3ff';
-  ctx.lineWidth = 2;
-  roundBox(fsX, fsY, fsW, fsH, 10);
-  ctx.stroke();
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#00f3ff';
-  fitText('[F] FULLSCREEN', fsX + fsW / 2, fsY + 21, fsW - 14, 12, true);
-  registerButton('top-fs', fsX, fsY, fsW, fsH, () => {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
-    else document.exitFullscreen().catch(() => {});
-  });
+  drawMenuSettingsButton();
+  drawTopRightWallet(40, 66);
 
   if (menuStep === 'TITLE') {
     const cols = 4;
@@ -1686,6 +2215,8 @@ function drawStartupFlow() {
       const y = startY;
       const unlocked = unlockedCharIds.includes(ch.id);
       const equipped = selectedCharId === ch.id;
+      const isDiamond = ch.currency === 'DIAMOND';
+      const canAfford = isDiamond ? walletDiamonds >= ch.cost : walletCoins >= ch.cost;
 
       ctx.fillStyle = equipped ? 'rgba(0, 243, 255, 0.14)' : 'rgba(11, 17, 34, 0.88)';
       roundBox(x, y, cardW, cardH, 16);
@@ -1708,7 +2239,7 @@ function drawStartupFlow() {
         ctx.fillStyle = 'rgba(5, 8, 16, 0.52)';
         roundBox(imgX, imgY, imgSize, imgSize, 12);
         ctx.fill();
-        ctx.fillStyle = '#fbbf24';
+        ctx.fillStyle = isDiamond ? '#60a5fa' : '#fbbf24';
         ctx.textAlign = 'center';
         fitText('LOCKED', x + cardW / 2, imgY + imgSize / 2 + 4, imgSize - 10, 12, true);
       }
@@ -1725,8 +2256,8 @@ function drawStartupFlow() {
       const bw = cardW - 32;
       const bh = 36;
 
-      let btnLabel = `BUY • ${ch.cost} COINS`;
-      let btnCol = walletCoins >= ch.cost ? '#00ff88' : '#f59e0b';
+      let btnLabel = isDiamond ? `BUY • ${ch.cost} DIAMONDS` : `BUY • ${ch.cost} COINS`;
+      let btnCol = canAfford ? (isDiamond ? '#60a5fa' : '#00ff88') : '#f59e0b';
       if (equipped) {
         btnLabel = 'EQUIPPED';
         btnCol = '#00f3ff';
@@ -1880,11 +2411,13 @@ function drawStartupFlow() {
 
       const unlocked = unlockedGunIds.includes(gun.id);
       const equipped = selectedGunId === gun.id;
+      const isDiamond = gun.currency === 'DIAMOND';
+      const canAfford = isDiamond ? walletDiamonds >= gun.cost : walletCoins >= gun.cost;
 
       ctx.fillStyle = equipped ? 'rgba(0, 243, 255, 0.14)' : 'rgba(11, 17, 34, 0.88)';
       roundBox(x, y, cardW, cardH, 14);
       ctx.fill();
-      ctx.strokeStyle = equipped ? '#00f3ff' : gun.color;
+      ctx.strokeStyle = equipped ? '#00f3ff' : unlocked ? gun.color : '#475569';
       ctx.lineWidth = equipped ? 2.8 : 1.8;
       roundBox(x, y, cardW, cardH, 14);
       ctx.stroke();
@@ -1903,8 +2436,8 @@ function drawStartupFlow() {
       const bw = cardW - 24;
       const bh = 30;
 
-      let label = `BUY • ${gun.cost} COINS`;
-      let bCol = walletCoins >= gun.cost ? '#00ff88' : '#f59e0b';
+      let label = isDiamond ? `BUY • ${gun.cost} DIAMONDS` : `BUY • ${gun.cost} COINS`;
+      let bCol = canAfford ? (isDiamond ? '#60a5fa' : '#00ff88') : '#f59e0b';
       if (equipped) {
         label = 'EQUIPPED';
         bCol = '#00f3ff';
@@ -1957,6 +2490,7 @@ function drawStartupFlow() {
     fitText(statusBanner, canvas.width / 2, canvas.height - 20, canvas.width - 80, 14, true);
   }
 
+  drawSettingsModal();
   ctx.textAlign = 'left';
 }
 
@@ -1982,6 +2516,11 @@ function draw() {
   ctx.stroke();
 
   obstacles.forEach((o) => drawContainer(o));
+
+  diamondDrops.forEach((dm) => {
+    const floatY = dm.y + Math.sin(dm.bob) * 3;
+    drawDiamondShape(dm.x, floatY, dm.radius);
+  });
 
   if (skills.pulseVisualAlpha > 0) {
     ctx.save();
@@ -2017,7 +2556,8 @@ function draw() {
 
   ctx.restore();
 
-  drawPixelHealthBar(22, 20, player.hp, player.maxHp);
+  drawPixelHealthBar(22, 18, player.hp, player.maxHp);
+  drawPauseIconButton();
 
   ctx.textAlign = 'right';
   ctx.fillStyle = '#ffffff';
@@ -2028,9 +2568,16 @@ function draw() {
   ctx.font = `bold 17px ${UI_FONT}`;
   ctx.fillText(`COINS: ${walletCoins}`, canvas.width - 24, 66);
 
+  const dText = `DIAMONDS: ${walletDiamonds}`;
+  ctx.fillStyle = '#60a5fa';
+  ctx.font = `bold 16px ${UI_FONT}`;
+  ctx.fillText(dText, canvas.width - 24, 90);
+  const dTextW = ctx.measureText(dText).width;
+  drawDiamondShape(canvas.width - 24 - dTextW - 13, 84, 7);
+
   ctx.fillStyle = DIFFICULTIES[currentDifficulty].color;
-  ctx.font = `bold 15px ${UI_FONT}`;
-  ctx.fillText(`MODE: ${currentDifficulty} | [LMB] Fire | [F] Fullscreen`, canvas.width - 24, 90);
+  ctx.font = `bold 14px ${UI_FONT}`;
+  ctx.fillText(`MODE: ${currentDifficulty} | [LMB] Fire | [P] Pause`, canvas.width - 24, 114);
   ctx.textAlign = 'left';
 
   if (statusBanner) {
@@ -2052,12 +2599,14 @@ function draw() {
     ctx.fillText('GAME OVER', canvas.width / 2, canvas.height / 2 - 30);
     ctx.fillStyle = '#ffffff';
     ctx.font = `bold 24px ${UI_FONT}`;
-    ctx.fillText(`Final Score: ${score}  |  Coins: ${walletCoins}`, canvas.width / 2, canvas.height / 2 + 18);
+    ctx.fillText(`Final Score: ${score}  |  Coins: ${walletCoins}  |  Diamonds: ${walletDiamonds}`, canvas.width / 2, canvas.height / 2 + 18);
     ctx.fillStyle = '#00f3ff';
     ctx.font = `bold 18px ${UI_FONT}`;
     ctx.fillText("Press 'R' to Restart | Press 'M' for Startup Menu", canvas.width / 2, canvas.height / 2 + 64);
     ctx.textAlign = 'left';
   }
+
+  drawPauseModal();
 }
 
 function gameLoop() {
