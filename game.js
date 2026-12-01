@@ -319,7 +319,6 @@ function drawGunIcon(gun, cx, cy) {
   ctx.restore();
 }
 
-// 3D faceted blue gem diamond
 function drawDiamondShape(cx, cy, size) {
   ctx.save();
   ctx.translate(cx, cy);
@@ -433,6 +432,136 @@ function drawDiamondShape(cx, cy, size) {
   ctx.restore();
 }
 
+// Language dictionaries: HINDI-ENGLISH vs ENGLISH
+const LANG_TEXT = {
+  HINDI_ENGLISH: {
+    settingsBtn: '⚙ SETTINGS',
+    settingsTitle: 'SETTINGS',
+    closeBtn: 'CLOSE',
+    controlModeLabel: 'CONTROL MODE',
+    lockMode: 'MOUSE LOCKED IN GAME',
+    freeMode: 'FREE CURSOR AIM',
+    languageLabel: 'LANGUAGE',
+    langHindiEng: 'HINDI-ENGLISH',
+    langEng: 'ENGLISH',
+    displayLabel: 'DISPLAY',
+    enterFs: 'ENTER FULLSCREEN [F]',
+    exitFs: 'EXIT FULLSCREEN [F]',
+    aboutTitle: 'ABOUT THE GAME',
+    playBtn: 'PLAY ▶',
+    resetSave: 'RESET SAVE',
+    step1: 'STEP 1 OF 3',
+    selectHero: 'SELECT YOUR HERO',
+    step2: 'STEP 2 OF 3',
+    selectDiffLvl: 'SELECT DIFFICULTY & LEVEL',
+    step3: 'STEP 3 OF 3',
+    nextDiff: 'NEXT: DIFFICULTY ▶',
+    backBtn: '◀ BACK',
+    startGame: 'START GAME ▶',
+    equipped: 'EQUIPPED',
+    select: 'SELECT',
+    equipGun: 'EQUIP GUN',
+    locked: 'LOCKED',
+    noGun: 'NO GUN (SHIELD ONLY)',
+    unbeatableMsg: 'MONSTER IS UNBEATABLE IN THIS MODE!',
+    impossibleTitle: (diff) => `LEVEL 12 (${diff}) — MONSTER STORYBOARD`,
+    impossibleLine1: 'IT IS IMPOSSIBLE TO BEAT THE MONSTER IN EASY AND NORMAL!',
+    impossibleLine2: 'Is monster ko harane ke liye HARD mode mein jao jahan iski HP 40 hogi!',
+    impossibleLine3: 'Menu mein jakar HARD difficulty select karo aur Level 12 monster ko harao.',
+    goHardBtn: 'GO TO MENU (HARD MODE) ▶',
+    storyDoneTitle: (lvl, diff) => `STORYBOARD — LEVEL ${lvl} COMPLETED (${diff})`,
+    mahiBanner: 'FEMALE HELPER: MAHI (LVL 8 & 9 SQUAD)',
+    playNextBtn: (lvl) => `PLAY NEXT LEVEL (LVL ${lvl}) ▶`,
+    victoryTitle: 'YOU BEAT THE GAME! — HARD LEVEL 12 CLEARED',
+    victoryMenuBtn: 'BACK TO MENU ▶',
+    levelStories: {
+      1: 'Level 1: Rogue zombies aur gunmen ne neon docks par hamla kiya hai taaki power grid kabza kar sakein—unhe rokna padega!',
+      2: 'Level 2: Dushmanon ki pehli tukdi main road cross karke city center ki taraf badh rahi hai; civilian zone bachana hai.',
+      3: 'Level 3: Containers ke peeche chhup kar terrorists aur infected runners street lights tod rahe hain taaki andhera fail sake.',
+      4: 'Level 4: East aur west lanes mein dushmanon ne supply vans gher li hain—unko eliminate karke city ki supply bachao.',
+      5: 'Level 5: Toxic outlaws aur terrorists ne downtown crossroads par naaka laga liya hai; shield deflect se unhe peeche dhakelo.',
+      6: 'Level 6: Raat badhne ke saath dushmanon ka jhund park aur trees ke paas ikattha ho raha hai—har threat ko saaf karo!',
+      7: 'Level 7: Dushmanon ka main vanguard city core ke kaafi kareeb aa chuka hai; aakhiri defense line strong rakhni hogi.',
+      8: 'Level 8: Female helper Mahi apni rifle ke saath hamari madad ke liye aayi hai! Mahi 8 aur 9 level mein saath degi!',
+      9: 'Level 9: Mahi ke saath milkar dushmanon ki heavy wave ko todna hai—iske baad aage ki ladai akele sambhalni hogi!',
+      10: 'Level 10: Mahi apni doosri sector duty par nikal gayi hai; ab city ke har corner se aate dushmanon ko akele rokna hai!',
+      11: 'Level 11: Final street push shuru! Dushmanon ki aakhiri fauj city ko tabah karne aayi hai—unhe harakar Level 12 tak pahuncho!'
+    },
+    victoryLines: [
+      'Titan Monster gir chuka hai aur Neon City aakhirkar surakshit ho gayi...',
+      'Zombies aur terrorists ki fauj peeche hat chuki hai.',
+      'Vigor, Sakura, Yuna, Blazing Falcon aur Mahi ne milkar shehar ko bachaya.',
+      'Har deflected bullet aur har ek shot ne city ki roshni wapas laayi.',
+      'Ab street lamps phir se chamak rahe hain aur log bina dar ke chal sakte hain.',
+      'Tumne HARD mode ke aakhiri monster ko hara kar asli champion ban ke dikhaya.',
+      'THE END — RICOCHET SHIELD STORY COMPLETE!'
+    ]
+  },
+  ENGLISH: {
+    settingsBtn: '⚙ SETTINGS',
+    settingsTitle: 'SETTINGS',
+    closeBtn: 'CLOSE',
+    controlModeLabel: 'CONTROL MODE',
+    lockMode: 'MOUSE LOCKED IN GAME',
+    freeMode: 'FREE CURSOR AIM',
+    languageLabel: 'LANGUAGE',
+    langHindiEng: 'HINDI-ENGLISH',
+    langEng: 'ENGLISH',
+    displayLabel: 'DISPLAY',
+    enterFs: 'ENTER FULLSCREEN [F]',
+    exitFs: 'EXIT FULLSCREEN [F]',
+    aboutTitle: 'ABOUT THE GAME',
+    playBtn: 'PLAY ▶',
+    resetSave: 'RESET SAVE',
+    step1: 'STEP 1 OF 3',
+    selectHero: 'SELECT YOUR HERO',
+    step2: 'STEP 2 OF 3',
+    selectDiffLvl: 'SELECT DIFFICULTY & LEVEL',
+    step3: 'STEP 3 OF 3',
+    nextDiff: 'NEXT: DIFFICULTY ▶',
+    backBtn: '◀ BACK',
+    startGame: 'START GAME ▶',
+    equipped: 'EQUIPPED',
+    select: 'SELECT',
+    equipGun: 'EQUIP GUN',
+    locked: 'LOCKED',
+    noGun: 'NO GUN (SHIELD ONLY)',
+    unbeatableMsg: 'THE MONSTER IS UNBEATABLE IN THIS MODE!',
+    impossibleTitle: (diff) => `LEVEL 12 (${diff}) — MONSTER STORYBOARD`,
+    impossibleLine1: 'IT IS IMPOSSIBLE TO BEAT THE MONSTER IN EASY AND NORMAL!',
+    impossibleLine2: 'Switch to HARD mode to face the monster with 40 HP and beat the game!',
+    impossibleLine3: 'Go to the menu, select HARD difficulty, and defeat the Level 12 monster.',
+    goHardBtn: 'GO TO MENU (HARD MODE) ▶',
+    storyDoneTitle: (lvl, diff) => `STORYBOARD — LEVEL ${lvl} COMPLETED (${diff})`,
+    mahiBanner: 'FEMALE HELPER: MAHI (LVL 8 & 9 SQUAD)',
+    playNextBtn: (lvl) => `PLAY NEXT LEVEL (LVL ${lvl}) ▶`,
+    victoryTitle: 'YOU BEAT THE GAME! — HARD LEVEL 12 CLEARED',
+    victoryMenuBtn: 'BACK TO MENU ▶',
+    levelStories: {
+      1: 'Level 1: Rogue zombies and gunmen raided the neon docks to seize the power grid—push them back!',
+      2: 'Level 2: The first enemy squad is crossing the main road toward the city center—protect the streets.',
+      3: 'Level 3: Hiding behind containers, terrorists and runners are smashing street lights to plunge the city into dark.',
+      4: 'Level 4: Hostiles surrounded supply vans on the east and west lanes—clear them out to save city supplies.',
+      5: 'Level 5: Toxic outlaws and terrorists set up a blockade at the downtown crossroads—deflect their shots back!',
+      6: 'Level 6: As night deepens, hostile hordes gather near the park and trees—eliminate every threat!',
+      7: 'Level 7: The enemy vanguard is closing in on the city core—hold the defense line strong.',
+      8: 'Level 8: Female helper Mahi joins with her rifle to assist you! Mahi fights alongside you in Levels 8 and 9.',
+      9: 'Level 9: Team up with Mahi to break through the heavy wave—after this, the next fight is yours alone!',
+      10: 'Level 10: Mahi deploys to another sector; hold off enemies across every street corner on your own!',
+      11: 'Level 11: Final street push begins! The last enemy wave is marching to ruin the city—reach Level 12!'
+    },
+    victoryLines: [
+      'The Titan Monster falls and Neon City is finally safe once more...',
+      'The zombie and terrorist forces have been driven back.',
+      'Vigor, Sakura, Yuna, Blazing Falcon, and Mahi stood together to save the city.',
+      'Every deflected bullet and every shot brought light back to the streets.',
+      'Street lamps glow again and citizens can walk without fear.',
+      'You defeated the final HARD mode monster and became the true champion.',
+      'THE END — RICOCHET SHIELD STORY COMPLETE!'
+    ]
+  }
+};
+
 const CHARACTERS = [
   {
     id: 'vigor',
@@ -488,7 +617,6 @@ const CHARACTERS = [
   }
 ];
 
-// 1st gun (Pulse Pistol) bhi locked rahega aur 100 coins se buy karna padega
 const GUNS = [
   { id: 'pulse_pistol', slot: 1, name: 'PULSE PISTOL', tag: 'STARTER BLASTER', currency: 'COIN', cost: 100, pellets: 1, spread: 0, speedMult: 1.15, fireDelay: 18, bulletSpeed: 10.5, maxBounces: 3, scoreBonus: 0, slowEnemies: false, color: '#00f3ff', desc: 'Reliable starter shot & clean bounce.' },
   { id: 'twin_striker', slot: 2, name: 'TWIN STRIKER', tag: 'DUAL SPLIT', currency: 'COIN', cost: 200, pellets: 2, spread: 0.14, speedMult: 1.2, fireDelay: 20, bulletSpeed: 11.0, maxBounces: 3, scoreBonus: 25, slowEnemies: false, color: '#38bdf8', desc: 'Fires 2 angled bolts per shot.' },
@@ -500,7 +628,68 @@ const GUNS = [
   { id: 'omega_sovereign', slot: 8, name: 'OMEGA SOVEREIGN', tag: '4X CRYO-ORBS', currency: 'DIAMOND', cost: 12, pellets: 4, spread: 0.15, speedMult: 1.6, fireDelay: 15, bulletSpeed: 14.5, maxBounces: 6, scoreBonus: 160, slowEnemies: true, color: '#f43f5e', desc: '4-shot heavy ricochet + slow.' }
 ];
 
-const SAVE_KEY = 'ricochet_shield_save_v5';
+const DIFFICULTIES = {
+  EASY: {
+    label: 'EASY',
+    desc: '12 Levels • Lvl 12 Unbeatable Boss + Squad • 1x Coins',
+    color: '#00ff88',
+    baseEnemies: 3,
+    enemySpeed: 1.45,
+    fireRate: 135,
+    bulletSpeed: 5.2,
+    coinMult: 1,
+    levelTask: (lvl) =>
+      lvl === 12
+        ? { killsNeeded: 999, deflectsNeeded: 0, isBossLevel: true, bossUnbeatable: true, bossHp: 999999, escortEnemies: 7 }
+        : { killsNeeded: 3 + lvl * 2, deflectsNeeded: 2 + Math.floor(lvl * 1.5), isBossLevel: false, bossUnbeatable: false, bossHp: 0, escortEnemies: 0 }
+  },
+  MEDIUM: {
+    label: 'MEDIUM',
+    desc: '12 Levels • Lvl 12 Unbeatable Boss + Squad • 1.5x Coins',
+    color: '#ffaa00',
+    baseEnemies: 5,
+    enemySpeed: 2.05,
+    fireRate: 95,
+    bulletSpeed: 6.8,
+    coinMult: 1.5,
+    levelTask: (lvl) =>
+      lvl === 12
+        ? { killsNeeded: 999, deflectsNeeded: 0, isBossLevel: true, bossUnbeatable: true, bossHp: 999999, escortEnemies: 8 }
+        : { killsNeeded: 5 + lvl * 2, deflectsNeeded: 4 + lvl * 2, isBossLevel: false, bossUnbeatable: false, bossHp: 0, escortEnemies: 0 }
+  },
+  HARD: {
+    label: 'HARD',
+    desc: '12 Levels • Lvl 12 Boss (40 HP) + Squad • 2x Coins',
+    color: '#ff2255',
+    baseEnemies: 7,
+    enemySpeed: 2.65,
+    fireRate: 65,
+    bulletSpeed: 8.4,
+    coinMult: 2,
+    levelTask: (lvl) =>
+      lvl === 12
+        ? { killsNeeded: 1, deflectsNeeded: 0, isBossLevel: true, bossUnbeatable: false, bossHp: 40, escortEnemies: 9 }
+        : { killsNeeded: 7 + lvl * 3, deflectsNeeded: 6 + lvl * 2, isBossLevel: false, bossUnbeatable: false, bossHp: 0, escortEnemies: 0 }
+  }
+};
+
+const SAVE_KEY = 'ricochet_shield_save_v8';
+
+function createDefaultGunsByDiff() {
+  return {
+    EASY: { unlocked: [], selected: '' },
+    MEDIUM: { unlocked: [], selected: '' },
+    HARD: { unlocked: [], selected: '' }
+  };
+}
+
+function createDefaultLevelsByDiff() {
+  return {
+    EASY: 1,
+    MEDIUM: 1,
+    HARD: 1
+  };
+}
 
 function loadSaveData() {
   try {
@@ -509,31 +698,72 @@ function loadSaveData() {
       return {
         coins: 400,
         diamonds: 2,
+        language: 'HINDI_ENGLISH',
         unlockedChars: ['vigor'],
         selectedCharId: 'vigor',
-        unlockedGuns: [],
-        selectedGunId: ''
+        gunsByDiff: createDefaultGunsByDiff(),
+        unlockedLevelByDiff: createDefaultLevelsByDiff(),
+        selectedLevelByDiff: createDefaultLevelsByDiff()
       };
     }
     const p = JSON.parse(raw);
+    const defGuns = createDefaultGunsByDiff();
+    const defLvls = createDefaultLevelsByDiff();
+    ['EASY', 'MEDIUM', 'HARD'].forEach((d) => {
+      if (p.gunsByDiff && p.gunsByDiff[d]) {
+        defGuns[d].unlocked = Array.isArray(p.gunsByDiff[d].unlocked) ? p.gunsByDiff[d].unlocked : [];
+        defGuns[d].selected = typeof p.gunsByDiff[d].selected === 'string' ? p.gunsByDiff[d].selected : '';
+      }
+      if (p.unlockedLevelByDiff && typeof p.unlockedLevelByDiff[d] === 'number') {
+        defLvls[d] = Math.max(1, Math.min(12, p.unlockedLevelByDiff[d]));
+      }
+    });
+    const selLvls = { ...defLvls };
+    ['EASY', 'MEDIUM', 'HARD'].forEach((d) => {
+      if (p.selectedLevelByDiff && typeof p.selectedLevelByDiff[d] === 'number') {
+        selLvls[d] = Math.max(1, Math.min(defLvls[d], p.selectedLevelByDiff[d]));
+      }
+    });
+    const lang = p.language === 'ENGLISH' ? 'ENGLISH' : 'HINDI_ENGLISH';
     return {
       coins: typeof p.coins === 'number' ? p.coins : 400,
       diamonds: typeof p.diamonds === 'number' ? p.diamonds : 2,
+      language: lang,
       unlockedChars: Array.isArray(p.unlockedChars) && p.unlockedChars.length ? p.unlockedChars : ['vigor'],
       selectedCharId: p.selectedCharId || 'vigor',
-      unlockedGuns: Array.isArray(p.unlockedGuns) ? p.unlockedGuns : [],
-      selectedGunId: typeof p.selectedGunId === 'string' ? p.selectedGunId : ''
+      gunsByDiff: defGuns,
+      unlockedLevelByDiff: defLvls,
+      selectedLevelByDiff: selLvls
     };
   } catch {
     return {
       coins: 400,
       diamonds: 2,
+      language: 'HINDI_ENGLISH',
       unlockedChars: ['vigor'],
       selectedCharId: 'vigor',
-      unlockedGuns: [],
-      selectedGunId: ''
+      gunsByDiff: createDefaultGunsByDiff(),
+      unlockedLevelByDiff: createDefaultLevelsByDiff(),
+      selectedLevelByDiff: createDefaultLevelsByDiff()
     };
   }
+}
+
+let currentDifficulty = 'MEDIUM';
+
+let {
+  coins: walletCoins,
+  diamonds: walletDiamonds,
+  language: gameLanguage,
+  unlockedChars: unlockedCharIds,
+  selectedCharId,
+  gunsByDiff,
+  unlockedLevelByDiff,
+  selectedLevelByDiff
+} = loadSaveData();
+
+function L() {
+  return LANG_TEXT[gameLanguage] || LANG_TEXT.HINDI_ENGLISH;
 }
 
 function saveProgress() {
@@ -541,55 +771,71 @@ function saveProgress() {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       coins: walletCoins,
       diamonds: walletDiamonds,
+      language: gameLanguage,
       unlockedChars: unlockedCharIds,
       selectedCharId,
-      unlockedGuns: unlockedGunIds,
-      selectedGunId
+      gunsByDiff,
+      unlockedLevelByDiff,
+      selectedLevelByDiff
     }));
   } catch {}
 }
 
-let {
-  coins: walletCoins,
-  diamonds: walletDiamonds,
-  unlockedChars: unlockedCharIds,
-  selectedCharId,
-  unlockedGuns: unlockedGunIds,
-  selectedGunId
-} = loadSaveData();
+function getDiffGunState(diff = currentDifficulty) {
+  if (!gunsByDiff[diff]) gunsByDiff[diff] = { unlocked: [], selected: '' };
+  return gunsByDiff[diff];
+}
+
+function getCurrentLevel(diff = currentDifficulty) {
+  const maxUnl = unlockedLevelByDiff[diff] || 1;
+  const sel = selectedLevelByDiff[diff] || 1;
+  return Math.max(1, Math.min(maxUnl, sel, 12));
+}
+
+function getCurrentLevelTask(diff = currentDifficulty, lvl = getCurrentLevel(diff)) {
+  return DIFFICULTIES[diff].levelTask(lvl);
+}
 
 function resetSaveData() {
   walletCoins = 400;
   walletDiamonds = 2;
   unlockedCharIds = ['vigor'];
   selectedCharId = 'vigor';
-  unlockedGunIds = [];
-  selectedGunId = '';
+  gunsByDiff = createDefaultGunsByDiff();
+  unlockedLevelByDiff = createDefaultLevelsByDiff();
+  selectedLevelByDiff = createDefaultLevelsByDiff();
   saveProgress();
   applySelectedCharacterStats();
-  showStatus('Save reset! Only VIGOR unlocked.');
+  showStatus(gameLanguage === 'ENGLISH' ? 'Save reset! Only VIGOR unlocked.' : 'Save reset! Sirf VIGOR unlocked hai.');
 }
 
 function getSelectedCharacter() {
   return CHARACTERS.find((c) => c.id === selectedCharId) || CHARACTERS[0];
 }
 
-function getSelectedGun() {
-  if (!selectedGunId || !unlockedGunIds.includes(selectedGunId)) return null;
-  return GUNS.find((g) => g.id === selectedGunId) || null;
+function getSelectedGun(diff = currentDifficulty) {
+  const gState = getDiffGunState(diff);
+  if (!gState.selected || !gState.unlocked.includes(gState.selected)) return null;
+  return GUNS.find((g) => g.id === gState.selected) || null;
 }
 
 let gameState = 'MENU';
+let storyboardMode = 'LEVEL_CLEAR';
+let pendingNextLevel = 2;
+let victoryScrollY = 0;
+
 let menuStep = 'TITLE'; // 'TITLE' -> 'CHAR_SELECT' -> 'DIFFICULTY' -> 'GUN_SHOP'
 let settingsOpen = false;
 let gamePaused = false;
 let controlMode = 'POINTER_LOCK'; // 'POINTER_LOCK' | 'FREE_CURSOR'
 let score = 0;
+let levelKills = 0;
+let levelDeflects = 0;
 let gameStartTime = 0;
-let currentDifficulty = 'MEDIUM';
 let statusBanner = '';
 let statusBannerTimer = 0;
 let gunFireCooldown = 0;
+let mahiFireCooldown = 0;
 
 function isPointerLockedNow() {
   return document.pointerLockElement === canvas;
@@ -635,14 +881,8 @@ const skills = {
 
 function showStatus(msg) {
   statusBanner = msg;
-  statusBannerTimer = 150;
+  statusBannerTimer = 165;
 }
-
-const DIFFICULTIES = {
-  EASY: { label: 'EASY', desc: '4 Enemies • 1x Coins', color: '#00ff88', maxEnemies: 4, enemySpeed: 1.5, fireRate: 130, bulletSpeed: 5.5, coinMult: 1 },
-  MEDIUM: { label: 'MEDIUM', desc: '6 Enemies • 1.5x Coins', color: '#ffaa00', maxEnemies: 6, enemySpeed: 2.1, fireRate: 95, bulletSpeed: 7.0, coinMult: 1.5 },
-  HARD: { label: 'HARD', desc: '8 Enemies • 2x Coins', color: '#ff2255', maxEnemies: 8, enemySpeed: 2.7, fireRate: 65, bulletSpeed: 8.5, coinMult: 2 }
-};
 
 const obstacles = [
   { x: 420, y: 350, w: 160, h: 90, color: '#c0392b', dark: '#802018', light: '#e74c3c' },
@@ -718,6 +958,17 @@ const player = {
   isMoving: false
 };
 
+const mahiAlly = {
+  active: false,
+  x: WORLD_WIDTH / 2 - 60,
+  y: WORLD_HEIGHT / 2 + 40,
+  radius: 19,
+  speed: 4.8,
+  angle: 0,
+  walkCycle: 0,
+  isMoving: false
+};
+
 function applySelectedCharacterStats() {
   const ch = getSelectedCharacter();
   player.speed = ch.speed;
@@ -747,7 +998,7 @@ function registerButton(id, x, y, w, h, onClick) {
 function fireEquippedGun() {
   if (gameState !== 'PLAYING' || gamePaused || gunFireCooldown > 0) return;
 
-  const gun = getSelectedGun();
+  const gun = getSelectedGun(currentDifficulty);
   if (!gun) return;
 
   const aimAngle = player.shieldAngle;
@@ -766,6 +1017,8 @@ function fireEquippedGun() {
       radius: gun.id === 'omega_sovereign' ? 7 : 5.5,
       deflected: true,
       fromPlayerGun: true,
+      fromMahi: false,
+      fromBoss: false,
       toxic: false,
       bounces: 0,
       maxBounces: gun.maxBounces,
@@ -789,12 +1042,50 @@ function spawnDiamondDrop(x, y) {
   });
 }
 
+function openLevelCompleteStoryboard(completedLvl) {
+  const bonusCoins = 60 + completedLvl * 20;
+  walletCoins += bonusCoins;
+  if (completedLvl % 3 === 0) {
+    walletDiamonds += 1;
+  }
+
+  const nextLvl = Math.min(12, completedLvl + 1);
+  if ((unlockedLevelByDiff[currentDifficulty] || 1) < nextLvl) {
+    unlockedLevelByDiff[currentDifficulty] = nextLvl;
+  }
+  pendingNextLevel = nextLvl;
+  levelKills = 0;
+  levelDeflects = 0;
+  saveProgress();
+
+  mouse.isDown = false;
+  releaseGamePointerLock();
+  storyboardMode = 'LEVEL_CLEAR';
+  gameState = 'STORYBOARD';
+}
+
+function playNextLevelFromStoryboard() {
+  selectedLevelByDiff[currentDifficulty] = pendingNextLevel;
+  saveProgress();
+  startGame(currentDifficulty);
+}
+
+function checkLevelTaskCompletion() {
+  const lvl = getCurrentLevel(currentDifficulty);
+  const task = getCurrentLevelTask(currentDifficulty, lvl);
+  if (task.isBossLevel) return;
+
+  if (levelKills >= task.killsNeeded && levelDeflects >= task.deflectsNeeded) {
+    openLevelCompleteStoryboard(lvl);
+  }
+}
+
 function handleCharacterSelectOrBuy(ch) {
   if (unlockedCharIds.includes(ch.id)) {
     selectedCharId = ch.id;
     applySelectedCharacterStats();
     saveProgress();
-    showStatus(`${ch.name} equipped!`);
+    showStatus(`${ch.name} ${gameLanguage === 'ENGLISH' ? 'equipped!' : 'select ho gaya!'}`);
     return;
   }
 
@@ -805,9 +1096,13 @@ function handleCharacterSelectOrBuy(ch) {
       selectedCharId = ch.id;
       applySelectedCharacterStats();
       saveProgress();
-      showStatus(`Unlocked ${ch.name} with ${ch.cost} Diamonds!`);
+      showStatus(`${ch.name} unlocked (${ch.cost} Diamonds)!`);
     } else {
-      showStatus(`Need ${ch.cost - walletDiamonds} more Diamonds for ${ch.name}`);
+      showStatus(
+        gameLanguage === 'ENGLISH'
+          ? `Need ${ch.cost - walletDiamonds} more Diamonds for ${ch.name}`
+          : `${ch.name} ke liye ${ch.cost - walletDiamonds} aur Diamonds chahiye`
+      );
     }
     return;
   }
@@ -818,41 +1113,54 @@ function handleCharacterSelectOrBuy(ch) {
     selectedCharId = ch.id;
     applySelectedCharacterStats();
     saveProgress();
-    showStatus(`Bought & equipped ${ch.name}!`);
+    showStatus(`${ch.name} bought & equipped!`);
   } else {
-    showStatus(`Need ${ch.cost - walletCoins} more coins to buy ${ch.name}`);
+    showStatus(
+      gameLanguage === 'ENGLISH'
+        ? `Need ${ch.cost - walletCoins} more coins for ${ch.name}`
+        : `${ch.name} ke liye ${ch.cost - walletCoins} aur coins chahiye`
+    );
   }
 }
 
 function handleGunSelectOrBuy(gun) {
-  if (unlockedGunIds.includes(gun.id)) {
-    selectedGunId = gun.id;
+  const gState = getDiffGunState(currentDifficulty);
+  if (gState.unlocked.includes(gun.id)) {
+    gState.selected = gun.id;
     saveProgress();
-    showStatus(`Equipped ${gun.name}!`);
+    showStatus(`[${currentDifficulty}] ${gun.name} equipped!`);
     return;
   }
 
   if (gun.currency === 'DIAMOND') {
     if (walletDiamonds >= gun.cost) {
       walletDiamonds -= gun.cost;
-      unlockedGunIds.push(gun.id);
-      selectedGunId = gun.id;
+      gState.unlocked.push(gun.id);
+      gState.selected = gun.id;
       saveProgress();
-      showStatus(`Unlocked ${gun.name} with ${gun.cost} Diamonds!`);
+      showStatus(`[${currentDifficulty}] ${gun.name} unlocked (${gun.cost} Diamonds)!`);
     } else {
-      showStatus(`Need ${gun.cost - walletDiamonds} more Diamonds for ${gun.name}`);
+      showStatus(
+        gameLanguage === 'ENGLISH'
+          ? `Need ${gun.cost - walletDiamonds} more Diamonds for ${gun.name}`
+          : `${gun.name} ke liye ${gun.cost - walletDiamonds} aur Diamonds chahiye`
+      );
     }
     return;
   }
 
   if (walletCoins >= gun.cost) {
     walletCoins -= gun.cost;
-    unlockedGunIds.push(gun.id);
-    selectedGunId = gun.id;
+    gState.unlocked.push(gun.id);
+    gState.selected = gun.id;
     saveProgress();
-    showStatus(`Bought & equipped ${gun.name}!`);
+    showStatus(`[${currentDifficulty}] ${gun.name} bought (${gun.cost} Coins)!`);
   } else {
-    showStatus(`Need ${gun.cost - walletCoins} more coins for ${gun.name}`);
+    showStatus(
+      gameLanguage === 'ENGLISH'
+        ? `Need ${gun.cost - walletCoins} more coins for ${gun.name}`
+        : `${gun.name} ke liye ${gun.cost - walletCoins} aur coins chahiye`
+    );
   }
 }
 
@@ -884,10 +1192,12 @@ function triggerShockwavePulse() {
     const dy = en.y - player.y;
     const d = Math.hypot(dx, dy);
     if (d > 0 && d <= pulseRange) {
-      const kx = player.x + (dx / d) * Math.min(pulseRange, d + 42);
-      const ky = player.y + (dy / d) * Math.min(pulseRange, d + 42);
-      if (!hitsSolid(kx, en.y, en.radius)) en.x = kx;
-      if (!hitsSolid(en.x, ky, en.radius)) en.y = ky;
+      if (!en.unbeatable) {
+        const kx = player.x + (dx / d) * Math.min(pulseRange, d + 42);
+        const ky = player.y + (dy / d) * Math.min(pulseRange, d + 42);
+        if (!hitsSolid(kx, en.y, en.radius)) en.x = kx;
+        if (!hitsSolid(en.x, ky, en.radius)) en.y = ky;
+      }
       en.slowTimer = 150;
       createSparks(en.x, en.y, '#38bdf8', 8);
     }
@@ -918,6 +1228,13 @@ window.addEventListener('keydown', (e) => {
     return;
   }
 
+  if (gameState === 'STORYBOARD' && storyboardMode === 'LEVEL_CLEAR') {
+    if (k === 'enter' || k === ' ') {
+      playNextLevelFromStoryboard();
+    }
+    return;
+  }
+
   if (gameState === 'MENU') {
     if (menuStep === 'TITLE' && (k === 'enter' || k === ' ')) {
       menuStep = 'CHAR_SELECT';
@@ -941,10 +1258,11 @@ window.addEventListener('keydown', (e) => {
     const num = parseInt(k, 10);
     if (num >= 1 && num <= 8) {
       const gun = GUNS[num - 1];
-      if (gun && unlockedGunIds.includes(gun.id)) {
-        selectedGunId = gun.id;
+      const gState = getDiffGunState(currentDifficulty);
+      if (gun && gState.unlocked.includes(gun.id)) {
+        gState.selected = gun.id;
         saveProgress();
-        showStatus(`Equipped ${gun.name}`);
+        showStatus(`[${currentDifficulty}] ${gun.name}`);
       }
     }
   } else if (gameState === 'GAMEOVER') {
@@ -1073,22 +1391,38 @@ function getBlockingTree(x1, y1, x2, y2, pad = 4) {
   return null;
 }
 
+function getLevelEnemyCount(diff = currentDifficulty) {
+  const cfg = DIFFICULTIES[diff];
+  const lvl = getCurrentLevel(diff);
+  if (lvl === 12) {
+    return (cfg.escortEnemies || 7) + 1;
+  }
+  return Math.min(12, cfg.baseEnemies + Math.floor((lvl - 1) * 0.5));
+}
+
 function spawnEnemy() {
   const cfg = DIFFICULTIES[currentDifficulty];
+  const lvl = getCurrentLevel(currentDifficulty);
+  const lvlSpeedBoost = 1 + (lvl - 1) * 0.04;
+
   let ex, ey, tries = 0;
   do {
     ex = 140 + Math.random() * (WORLD_WIDTH - 280);
     ey = 140 + Math.random() * (WORLD_HEIGHT - 280);
     tries++;
-  } while (tries < 50 && (Math.hypot(ex - player.x, ey - player.y) < 420 || hitsSolid(ex, ey, 34)));
+  } while (tries < 50 && (Math.hypot(ex - player.x, ey - player.y) < 380 || hitsSolid(ex, ey, 34)));
 
   const type = Math.random() < 0.45 ? 'ZOMBIE' : 'TERRORIST';
   enemies.push({
     x: ex,
     y: ey,
     type,
+    isBoss: false,
+    unbeatable: false,
+    hp: 1,
+    maxHp: 1,
     radius: 20,
-    speed: type === 'ZOMBIE' ? cfg.enemySpeed * 1.15 : cfg.enemySpeed * 0.9,
+    speed: (type === 'ZOMBIE' ? cfg.enemySpeed * 1.15 : cfg.enemySpeed * 0.9) * lvlSpeedBoost,
     angle: 0,
     walkCycle: Math.random() * 10,
     steerDir: Math.random() < 0.5 ? 1 : -1,
@@ -1099,21 +1433,58 @@ function spawnEnemy() {
   });
 }
 
+function spawnLevel12Monster(diff = currentDifficulty) {
+  const cfg = DIFFICULTIES[diff];
+  const task = getCurrentLevelTask(diff, 12);
+  enemies.push({
+    x: WORLD_WIDTH / 2 + 340,
+    y: WORLD_HEIGHT / 2,
+    type: 'MONSTER',
+    isBoss: true,
+    unbeatable: !!task.bossUnbeatable,
+    hp: task.bossUnbeatable ? 999999 : 40,
+    maxHp: task.bossUnbeatable ? 999999 : 40,
+    radius: 42,
+    speed: cfg.enemySpeed * 1.15,
+    angle: Math.PI,
+    walkCycle: 0,
+    strafeDir: 1,
+    strafeTimer: 75,
+    steerDir: 1,
+    steerTimer: 0,
+    slowTimer: 0,
+    muzzleFlash: 0,
+    fireCooldown: Math.max(40, Math.floor(cfg.fireRate * 0.68))
+  });
+}
+
 function startGame(diff = currentDifficulty) {
   currentDifficulty = diff;
   gameState = 'PLAYING';
   gamePaused = false;
   settingsOpen = false;
   score = 0;
+  levelKills = 0;
+  levelDeflects = 0;
   gunFireCooldown = 0;
+  mahiFireCooldown = 0;
   gameStartTime = Date.now();
   applySelectedCharacterStats();
+
+  const lvl = getCurrentLevel(currentDifficulty);
+  const task = getCurrentLevelTask(currentDifficulty, lvl);
 
   player.x = WORLD_WIDTH / 2;
   player.y = WORLD_HEIGHT / 2;
   player.hp = player.maxHp;
   player.hitFlash = 0;
   player.walkCycle = 0;
+
+  mahiAlly.active = lvl === 8 || lvl === 9;
+  mahiAlly.x = player.x - 65;
+  mahiAlly.y = player.y + 35;
+  mahiAlly.angle = 0;
+  mahiAlly.walkCycle = 0;
 
   skills.surgeActiveTimer = 0;
   skills.surgeCooldown = 0;
@@ -1127,9 +1498,17 @@ function startGame(diff = currentDifficulty) {
   respawnQueue = [];
   particles = [];
 
-  const cfg = DIFFICULTIES[currentDifficulty];
-  for (let i = 0; i < cfg.maxEnemies; i++) {
-    spawnEnemy();
+  if (task.isBossLevel) {
+    spawnLevel12Monster(currentDifficulty);
+    const escortCount = task.escortEnemies || 7;
+    for (let i = 0; i < escortCount; i++) {
+      spawnEnemy();
+    }
+  } else {
+    const targetEnemies = getLevelEnemyCount(currentDifficulty);
+    for (let i = 0; i < targetEnemies; i++) {
+      spawnEnemy();
+    }
   }
 
   camera.x = Math.max(0, Math.min(WORLD_WIDTH - canvas.width, player.x - canvas.width / 2));
@@ -1155,18 +1534,43 @@ function createSparks(x, y, color, count = 8) {
   }
 }
 
+function handlePlayerDowned() {
+  const lvl = getCurrentLevel(currentDifficulty);
+  const task = getCurrentLevelTask(currentDifficulty, lvl);
+  player.hp = 0;
+  gamePaused = false;
+  mouse.isDown = false;
+  releaseGamePointerLock();
+
+  if (task.isBossLevel && task.bossUnbeatable && (currentDifficulty === 'EASY' || currentDifficulty === 'MEDIUM')) {
+    storyboardMode = 'IMPOSSIBLE_BOSS';
+    gameState = 'STORYBOARD';
+    return;
+  }
+
+  gameState = 'GAMEOVER';
+}
+
 function update() {
   if (statusBannerTimer > 0) {
     statusBannerTimer--;
     if (statusBannerTimer === 0) statusBanner = '';
   }
 
+  if (gameState === 'VICTORY_STORY') {
+    victoryScrollY += 0.75;
+    return;
+  }
+
   if (gameState !== 'PLAYING' || gamePaused) return;
 
   if (gunFireCooldown > 0) gunFireCooldown--;
+  if (mahiFireCooldown > 0) mahiFireCooldown--;
 
   const cfg = DIFFICULTIES[currentDifficulty];
-  const gun = getSelectedGun();
+  const lvl = getCurrentLevel(currentDifficulty);
+  const task = getCurrentLevelTask(currentDifficulty, lvl);
+  const gun = getSelectedGun(currentDifficulty);
   const deflectPellets = gun ? gun.pellets : 1;
   const deflectSpread = gun ? gun.spread : 0;
   const deflectSpeedMult = gun ? gun.speedMult : 1.15;
@@ -1234,6 +1638,63 @@ function update() {
 
   if (player.hitFlash > 0) player.hitFlash--;
 
+  if (mahiAlly.active) {
+    let aimTarget = null;
+    let bestD = 650;
+    enemies.forEach((en) => {
+      const d = Math.hypot(en.x - mahiAlly.x, en.y - mahiAlly.y);
+      if (d < bestD) {
+        bestD = d;
+        aimTarget = en;
+      }
+    });
+
+    const followX = player.x - Math.cos(player.shieldAngle) * 68;
+    const followY = player.y - Math.sin(player.shieldAngle) * 68;
+    const fdx = followX - mahiAlly.x;
+    const fdy = followY - mahiAlly.y;
+    const fDist = Math.hypot(fdx, fdy);
+    if (fDist > 18) {
+      const mx = mahiAlly.x + (fdx / fDist) * mahiAlly.speed;
+      const my = mahiAlly.y + (fdy / fDist) * mahiAlly.speed;
+      if (!hitsSolid(mx, mahiAlly.y, mahiAlly.radius)) mahiAlly.x = mx;
+      if (!hitsSolid(mahiAlly.x, my, mahiAlly.radius)) mahiAlly.y = my;
+      mahiAlly.isMoving = true;
+      mahiAlly.walkCycle += 0.22;
+    } else {
+      mahiAlly.isMoving = false;
+    }
+
+    if (aimTarget) {
+      mahiAlly.angle = Math.atan2(aimTarget.y - mahiAlly.y, aimTarget.x - mahiAlly.x);
+      if (mahiFireCooldown <= 0) {
+        if (bullets.length >= MAX_BULLETS) bullets.shift();
+        const mStartX = mahiAlly.x + Math.cos(mahiAlly.angle) * 24;
+        const mStartY = mahiAlly.y + Math.sin(mahiAlly.angle) * 24;
+        bullets.push({
+          x: mStartX,
+          y: mStartY,
+          vx: Math.cos(mahiAlly.angle) * 12,
+          vy: Math.sin(mahiAlly.angle) * 12,
+          radius: 5.5,
+          deflected: true,
+          fromPlayerGun: false,
+          fromMahi: true,
+          fromBoss: false,
+          toxic: false,
+          bounces: 0,
+          maxBounces: 3,
+          slowOnHit: false,
+          color: '#d8b4fe'
+        });
+        createSparks(mStartX, mStartY, '#d8b4fe', 4);
+        mahiFireCooldown = 26;
+      }
+    } else {
+      mahiAlly.angle = player.shieldAngle;
+    }
+  }
+
   for (let dIdx = diamondDrops.length - 1; dIdx >= 0; dIdx--) {
     const dm = diamondDrops[dIdx];
     dm.bob += 0.08;
@@ -1251,9 +1712,10 @@ function update() {
   camera.x += (targetCamX - camera.x) * 0.12;
   camera.y += (targetCamY - camera.y) * 0.12;
 
+  const maxActiveEnemies = getLevelEnemyCount(currentDifficulty);
   for (let i = respawnQueue.length - 1; i >= 0; i--) {
     if (now >= respawnQueue[i]) {
-      if (enemies.length < cfg.maxEnemies) spawnEnemy();
+      if (enemies.length < maxActiveEnemies) spawnEnemy();
       respawnQueue.splice(i, 1);
     }
   }
@@ -1264,120 +1726,145 @@ function update() {
 
     const directAngle = Math.atan2(player.y - en.y, player.x - en.x);
     const dist = Math.hypot(player.x - en.x, player.y - en.y);
-    const stopDist = en.type === 'ZOMBIE' ? 140 : 280;
     const blockingWall = getBlockingObstacle(en.x, en.y, player.x, player.y, 12);
     const blockingTree = getBlockingTree(en.x, en.y, player.x, player.y, 4);
     const canSee = blockingWall === null && blockingTree === null;
 
-    if (dist > stopDist || !canSee) {
-      let targetX = player.x;
-      let targetY = player.y;
-
-      if (blockingWall) {
-        const margin = en.radius + 20;
-        const corners = [
-          { x: blockingWall.x - margin, y: blockingWall.y - margin },
-          { x: blockingWall.x + blockingWall.w + margin, y: blockingWall.y - margin },
-          { x: blockingWall.x - margin, y: blockingWall.y + blockingWall.h + margin },
-          { x: blockingWall.x + blockingWall.w + margin, y: blockingWall.y + blockingWall.h + margin }
-        ];
-
-        let validCorners = corners.filter((c) => {
-          const dToEn = Math.hypot(c.x - en.x, c.y - en.y);
-          return (
-            dToEn > 26 &&
-            !getBlockingObstacle(en.x, en.y, c.x, c.y, 4) &&
-            !getBlockingObstacle(c.x, c.y, player.x, player.y, 4)
-          );
-        });
-
-        if (validCorners.length === 0) {
-          validCorners = corners.filter((c) => {
-            const dToEn = Math.hypot(c.x - en.x, c.y - en.y);
-            return dToEn > 26 && !getBlockingObstacle(en.x, en.y, c.x, c.y, 4);
-          });
-        }
-
-        if (validCorners.length > 0) {
-          let bestCorner = validCorners[0];
-          let bestScore = Infinity;
-          for (const c of validCorners) {
-            const scoreDist = Math.hypot(c.x - en.x, c.y - en.y) + Math.hypot(player.x - c.x, player.y - c.y);
-            if (scoreDist < bestScore) {
-              bestScore = scoreDist;
-              bestCorner = c;
-            }
-          }
-          targetX = bestCorner.x;
-          targetY = bestCorner.y;
-        }
+    if (en.isBoss) {
+      en.strafeTimer--;
+      if (en.strafeTimer <= 0) {
+        en.strafeDir *= -1;
+        en.strafeTimer = 55 + Math.floor(Math.random() * 45);
       }
 
-      let moveAngle = Math.atan2(targetY - en.y, targetX - en.x);
+      const approachFactor = dist > 320 ? 0.65 : dist < 170 ? -0.35 : 0.2;
+      const moveAngle = directAngle + en.strafeDir * (Math.PI * 0.48);
+      const vx = Math.cos(directAngle) * activeSpeed * approachFactor + Math.cos(moveAngle) * activeSpeed * 0.85;
+      const vy = Math.sin(directAngle) * activeSpeed * approachFactor + Math.sin(moveAngle) * activeSpeed * 0.85;
 
-      const aheadX = en.x + Math.cos(moveAngle) * (en.radius + 14);
-      const aheadY = en.y + Math.sin(moveAngle) * (en.radius + 14);
-      const nearTree = hitsTree(aheadX, aheadY, en.radius);
-      if (nearTree) {
-        const toTree = Math.atan2(nearTree.y - en.y, nearTree.x - en.x);
-        if (en.steerTimer <= 0) {
-          let diff = directAngle - toTree;
-          while (diff > Math.PI) diff -= Math.PI * 2;
-          while (diff < -Math.PI) diff += Math.PI * 2;
-          en.steerDir = diff >= 0 ? 1 : -1;
-          en.steerTimer = 24;
-        }
-        moveAngle = toTree + en.steerDir * (Math.PI * 0.58);
-      } else if (en.steerTimer > 0) {
-        en.steerTimer--;
-      }
-
-      let vx = Math.cos(moveAngle) * activeSpeed;
-      let vy = Math.sin(moveAngle) * activeSpeed;
-
-      for (let j = 0; j < enemies.length; j++) {
-        if (j === idx) continue;
-        const other = enemies[j];
-        const d = Math.hypot(en.x - other.x, en.y - other.y);
-        if (d > 0 && d < 46) {
-          vx += ((en.x - other.x) / d) * 0.9;
-          vy += ((en.y - other.y) / d) * 0.9;
-        }
-      }
-
-      const nx = Math.max(en.radius, Math.min(WORLD_WIDTH - en.radius, en.x + vx));
-      const ny = Math.max(en.radius, Math.min(WORLD_HEIGHT - en.radius, en.y + vy));
+      const nx = Math.max(en.radius + 10, Math.min(WORLD_WIDTH - en.radius - 10, en.x + vx));
+      const ny = Math.max(en.radius + 10, Math.min(WORLD_HEIGHT - en.radius - 10, en.y + vy));
       if (!hitsSolid(nx, en.y, en.radius)) en.x = nx;
+      else en.strafeDir *= -1;
       if (!hitsSolid(en.x, ny, en.radius)) en.y = ny;
+      else en.strafeDir *= -1;
 
-      en.angle = canSee ? directAngle : moveAngle;
-      en.walkCycle += en.type === 'ZOMBIE' ? 0.16 : 0.2;
-    } else {
       en.angle = directAngle;
+      en.walkCycle += 0.22;
+    } else {
+      const stopDist = en.type === 'ZOMBIE' ? 140 : 280;
+      if (dist > stopDist || !canSee) {
+        let targetX = player.x;
+        let targetY = player.y;
+
+        if (blockingWall) {
+          const margin = en.radius + 20;
+          const corners = [
+            { x: blockingWall.x - margin, y: blockingWall.y - margin },
+            { x: blockingWall.x + blockingWall.w + margin, y: blockingWall.y - margin },
+            { x: blockingWall.x - margin, y: blockingWall.y + blockingWall.h + margin },
+            { x: blockingWall.x + blockingWall.w + margin, y: blockingWall.y + blockingWall.h + margin }
+          ];
+
+          let validCorners = corners.filter((c) => {
+            const dToEn = Math.hypot(c.x - en.x, c.y - en.y);
+            return (
+              dToEn > 26 &&
+              !getBlockingObstacle(en.x, en.y, c.x, c.y, 4) &&
+              !getBlockingObstacle(c.x, c.y, player.x, player.y, 4)
+            );
+          });
+
+          if (validCorners.length === 0) {
+            validCorners = corners.filter((c) => {
+              const dToEn = Math.hypot(c.x - en.x, c.y - en.y);
+              return dToEn > 26 && !getBlockingObstacle(en.x, en.y, c.x, c.y, 4);
+            });
+          }
+
+          if (validCorners.length > 0) {
+            let bestCorner = validCorners[0];
+            let bestScore = Infinity;
+            for (const c of validCorners) {
+              const scoreDist = Math.hypot(c.x - en.x, c.y - en.y) + Math.hypot(player.x - c.x, player.y - c.y);
+              if (scoreDist < bestScore) {
+                bestScore = scoreDist;
+                bestCorner = c;
+              }
+            }
+            targetX = bestCorner.x;
+            targetY = bestCorner.y;
+          }
+        }
+
+        let moveAngle = Math.atan2(targetY - en.y, targetX - en.x);
+
+        const aheadX = en.x + Math.cos(moveAngle) * (en.radius + 14);
+        const aheadY = en.y + Math.sin(moveAngle) * (en.radius + 14);
+        const nearTree = hitsTree(aheadX, aheadY, en.radius);
+        if (nearTree) {
+          const toTree = Math.atan2(nearTree.y - en.y, nearTree.x - en.x);
+          if (en.steerTimer <= 0) {
+            let diff = directAngle - toTree;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            en.steerDir = diff >= 0 ? 1 : -1;
+            en.steerTimer = 24;
+          }
+          moveAngle = toTree + en.steerDir * (Math.PI * 0.58);
+        } else if (en.steerTimer > 0) {
+          en.steerTimer--;
+        }
+
+        let vx = Math.cos(moveAngle) * activeSpeed;
+        let vy = Math.sin(moveAngle) * activeSpeed;
+
+        for (let j = 0; j < enemies.length; j++) {
+          if (j === idx) continue;
+          const other = enemies[j];
+          const d = Math.hypot(en.x - other.x, en.y - other.y);
+          if (d > 0 && d < 46) {
+            vx += ((en.x - other.x) / d) * 0.9;
+            vy += ((en.y - other.y) / d) * 0.9;
+          }
+        }
+
+        const nx = Math.max(en.radius, Math.min(WORLD_WIDTH - en.radius, en.x + vx));
+        const ny = Math.max(en.radius, Math.min(WORLD_HEIGHT - en.radius, en.y + vy));
+        if (!hitsSolid(nx, en.y, en.radius)) en.x = nx;
+        if (!hitsSolid(en.x, ny, en.radius)) en.y = ny;
+
+        en.angle = canSee ? directAngle : moveAngle;
+        en.walkCycle += en.type === 'ZOMBIE' ? 0.16 : 0.2;
+      } else {
+        en.angle = directAngle;
+      }
     }
 
     if (en.muzzleFlash > 0) en.muzzleFlash--;
     en.fireCooldown--;
-    if (en.fireCooldown <= 0 && dist < 850 && canSee) {
+    if (en.fireCooldown <= 0 && dist < 900 && canSee) {
       if (bullets.length >= MAX_BULLETS) bullets.shift();
       const isZombie = en.type === 'ZOMBIE';
-      const bSpd = isZombie ? cfg.bulletSpeed * 0.85 : cfg.bulletSpeed;
+      const bSpd = en.isBoss ? cfg.bulletSpeed * 1.15 : isZombie ? cfg.bulletSpeed * 0.85 : cfg.bulletSpeed;
       bullets.push({
-        x: en.x + Math.cos(directAngle) * 26,
-        y: en.y + Math.sin(directAngle) * 26,
+        x: en.x + Math.cos(directAngle) * (en.isBoss ? 48 : 26),
+        y: en.y + Math.sin(directAngle) * (en.isBoss ? 48 : 26),
         vx: Math.cos(directAngle) * bSpd,
         vy: Math.sin(directAngle) * bSpd,
-        radius: isZombie ? 7 : 5,
+        radius: en.isBoss ? 10 : isZombie ? 7 : 5,
         deflected: false,
         fromPlayerGun: false,
+        fromMahi: false,
+        fromBoss: !!en.isBoss,
         toxic: isZombie,
         bounces: 0,
         maxBounces: 2,
         slowOnHit: false,
-        color: null
+        color: en.isBoss ? '#ff2255' : null
       });
       en.muzzleFlash = 6;
-      en.fireCooldown = isZombie ? Math.floor(cfg.fireRate * 1.15) : cfg.fireRate;
+      en.fireCooldown = en.isBoss ? Math.max(36, Math.floor(cfg.fireRate * 0.65)) : isZombie ? Math.floor(cfg.fireRate * 1.15) : cfg.fireRate;
     }
   });
 
@@ -1424,7 +1911,7 @@ function update() {
 
     if (bounced) {
       b.bounces++;
-      createSparks(b.x, b.y, b.deflected ? b.color || '#00f3ff' : b.toxic ? '#66ff33' : '#ffaa00', 4);
+      createSparks(b.x, b.y, b.deflected ? b.color || '#00f3ff' : b.fromBoss ? '#ff2255' : b.toxic ? '#66ff33' : '#ffaa00', 4);
       const limit = b.deflected ? b.maxBounces : 2;
       if (b.bounces > limit) {
         toRemove.add(i);
@@ -1439,6 +1926,10 @@ function update() {
       if (angleDiff > Math.PI) angleDiff = Math.PI * 2 - angleDiff;
 
       if (angleDiff <= effectiveArc / 2 + 0.08) {
+        levelDeflects++;
+        checkLevelTaskCompletion();
+        if (gameState !== 'PLAYING') break;
+
         const baseSpd = Math.hypot(b.vx, b.vy) * effectiveDeflectBoost * deflectSpeedMult;
         const spawnX = player.x + Math.cos(player.shieldAngle) * (player.shieldRadius + b.radius + 2);
         const spawnY = player.y + Math.sin(player.shieldAngle) * (player.shieldRadius + b.radius + 2);
@@ -1457,6 +1948,8 @@ function update() {
             radius: gun && gun.id === 'omega_sovereign' ? 7 : 6,
             deflected: true,
             fromPlayerGun: false,
+            fromMahi: false,
+            fromBoss: false,
             toxic: false,
             bounces: 0,
             maxBounces: deflectMaxBounces,
@@ -1470,20 +1963,26 @@ function update() {
     }
 
     if (!b.deflected && distToPlayer < player.radius + b.radius) {
+      if (b.fromBoss) {
+        player.hitFlash = 14;
+        createSparks(player.x, player.y, '#ff2255', 18);
+        toRemove.add(i);
+        handlePlayerDowned();
+        break;
+      }
+
       player.hp--;
       player.hitFlash = 10;
       createSparks(player.x, player.y, '#ff2255', 10);
       toRemove.add(i);
       if (player.hp <= 0) {
-        player.hp = 0;
-        gamePaused = false;
-        releaseGamePointerLock();
-        gameState = 'GAMEOVER';
+        handlePlayerDowned();
+        break;
       }
       continue;
     }
 
-    if (b.deflected && b.fromPlayerGun) {
+    if (b.deflected && (b.fromPlayerGun || b.fromMahi)) {
       let clashed = false;
       for (let k = bullets.length - 1; k >= 0; k--) {
         if (k === i || toRemove.has(k)) continue;
@@ -1507,17 +2006,50 @@ function update() {
           if (b.slowOnHit) {
             en.slowTimer = 140;
           }
+
+          if (en.unbeatable) {
+            createSparks(b.x, b.y, '#ffaa00', 6);
+            showStatus(L().unbeatableMsg);
+            hitEnemy = true;
+            break;
+          }
+
+          if (en.isBoss) {
+            en.hp -= 1;
+            createSparks(b.x, b.y, b.color || '#00f3ff', 10);
+            if (en.hp > 0) {
+              hitEnemy = true;
+              break;
+            }
+          }
+
           createSparks(en.x, en.y, b.color || '#00f3ff', 14);
           spawnDiamondDrop(en.x, en.y);
           enemies.splice(j, 1);
-          const pts = 100 + b.bounces * 50 + deflectBonus;
+          levelKills++;
+          const pts = (en.isBoss ? 1000 : 100) + b.bounces * 50 + deflectBonus;
           score += pts;
           const earnedCoins = Math.max(10, Math.round((15 + b.bounces * 10 + deflectBonus * 0.25) * cfg.coinMult));
           walletCoins += earnedCoins;
           saveProgress();
           hitEnemy = true;
+
+          if (en.isBoss && currentDifficulty === 'HARD') {
+            walletDiamonds += 5;
+            saveProgress();
+            victoryScrollY = 0;
+            mouse.isDown = false;
+            releaseGamePointerLock();
+            storyboardMode = 'HARD_VICTORY';
+            gameState = 'VICTORY_STORY';
+            break;
+          }
+
+          checkLevelTaskCompletion();
+          if (gameState !== 'PLAYING') break;
+
           if (elapsedSec <= 300) {
-            respawnQueue.push(now + 3000);
+            respawnQueue.push(now + 2500);
           }
           break;
         }
@@ -1525,6 +2057,7 @@ function update() {
       if (hitEnemy) {
         toRemove.add(i);
       }
+      if (gameState !== 'PLAYING') break;
     }
   }
 
@@ -1598,6 +2131,52 @@ function drawHeroVigor(p) {
   ctx.arc(p.x, p.y, p.shieldRadius, p.shieldAngle - effectiveArc / 2, p.shieldAngle + effectiveArc / 2);
   ctx.stroke();
   ctx.restore();
+}
+
+function drawMahiHelper(m) {
+  if (!m.active) return;
+
+  ctx.save();
+  ctx.translate(m.x, m.y);
+  ctx.rotate(m.angle);
+
+  const legSwing = m.isMoving ? Math.sin(m.walkCycle) * 6 : 0;
+  ctx.fillStyle = '#24153d';
+  ctx.fillRect(-5 + legSwing, 11, 10, 6);
+  ctx.fillRect(-5 - legSwing, 5, 10, 6);
+
+  ctx.fillStyle = '#4c1d95';
+  ctx.beginPath();
+  ctx.roundRect(-11, -15, 20, 30, 7);
+  ctx.fill();
+  ctx.strokeStyle = '#d8b4fe';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = '#f1c27d';
+  ctx.fillRect(6, 12, 10, 5);
+  ctx.fillRect(6, 7, 10, 5);
+
+  ctx.fillStyle = '#e9d5ff';
+  ctx.fillRect(10, -2, 18, 5);
+
+  ctx.fillStyle = '#f1c27d';
+  ctx.beginPath();
+  ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#a855f7';
+  ctx.beginPath();
+  ctx.arc(-2, 0, 9.5, Math.PI * 0.35, Math.PI * 1.65);
+  ctx.fill();
+
+  ctx.restore();
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#e9d5ff';
+  ctx.font = `bold 11px ${UI_FONT}`;
+  ctx.fillText('MAHI', m.x, m.y - 24);
+  ctx.textAlign = 'left';
 }
 
 function drawZombie(en) {
@@ -1678,6 +2257,62 @@ function drawTerrorist(en) {
   ctx.restore();
 }
 
+function drawBigMonster(en) {
+  ctx.save();
+  ctx.translate(en.x, en.y);
+  ctx.rotate(en.angle);
+
+  const stomp = Math.sin(en.walkCycle) * 10;
+  ctx.fillStyle = '#2a0915';
+  roundBox(-14 + stomp, 22, 24, 14, 5);
+  ctx.fill();
+  roundBox(-14 - stomp, 10, 24, 14, 5);
+  ctx.fill();
+
+  ctx.fillStyle = en.unbeatable ? '#4c1d95' : '#7f1d1d';
+  roundBox(-26, -34, 52, 68, 16);
+  ctx.fill();
+  ctx.strokeStyle = en.unbeatable ? '#c084fc' : '#ff2255';
+  ctx.lineWidth = 3.5;
+  roundBox(-26, -34, 52, 68, 16);
+  ctx.stroke();
+
+  ctx.fillStyle = '#991b1b';
+  roundBox(12, -32, 26, 14, 5);
+  ctx.fill();
+  roundBox(12, 18, 26, 14, 5);
+  ctx.fill();
+
+  ctx.fillStyle = '#111827';
+  roundBox(20, -6, 34, 12, 4);
+  ctx.fill();
+
+  if (en.muzzleFlash > 0) {
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath();
+    ctx.arc(58, 0, 12, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = en.unbeatable ? '#6b21a8' : '#b91c1c';
+  ctx.beginPath();
+  ctx.arc(0, 0, 20, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#fffb00';
+  ctx.fillRect(10, -10, 6, 6);
+  ctx.fillRect(10, 4, 6, 6);
+
+  ctx.restore();
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = en.unbeatable ? '#e9d5ff' : '#fda4af';
+  ctx.font = `bold 14px ${UI_FONT}`;
+  const hpTag = en.unbeatable ? 'TITAN MONSTER • UNBEATABLE (1-HIT KILL)' : `TITAN MONSTER • HP ${en.hp}/40 (1-HIT KILL)`;
+  ctx.fillText(hpTag, en.x, en.y - 52);
+  ctx.textAlign = 'left';
+}
+
 function drawPixelHealthBar(x, y, hp, maxHp) {
   const px = 4;
   const heartMap = [
@@ -1737,8 +2372,8 @@ function drawPixelHealthBar(x, y, hp, maxHp) {
   }
 
   const ch = getSelectedCharacter();
-  const gun = getSelectedGun();
-  const gunLabel = gun ? gun.name : 'NO GUN (SHIELD ONLY)';
+  const gun = getSelectedGun(currentDifficulty);
+  const gunLabel = gun ? gun.name : L().noGun;
   ctx.fillStyle = '#ffffff';
   ctx.font = `bold 13px ${UI_FONT}`;
   ctx.textAlign = 'left';
@@ -1761,6 +2396,44 @@ function drawPixelHealthBar(x, y, hp, maxHp) {
   ctx.fillStyle = eReady ? '#38bdf8' : '#94a3b8';
   const eText = eReady ? '[E] SHOCKWAVE: READY' : `[E] SHOCKWAVE: ${Math.ceil(skills.pulseCooldown / 60)}s`;
   ctx.fillText(eText, x + 185, skY);
+}
+
+function drawLevelTaskHud() {
+  const lvl = getCurrentLevel(currentDifficulty);
+  const maxUnl = unlockedLevelByDiff[currentDifficulty] || 1;
+  const task = getCurrentLevelTask(currentDifficulty, lvl);
+
+  const boxW = Math.min(410, canvas.width - 620);
+  if (boxW < 180) return;
+  const bx = (canvas.width - boxW) / 2;
+  const by = 16;
+  const bh = 68;
+
+  ctx.fillStyle = 'rgba(10, 15, 30, 0.85)';
+  roundBox(bx, by, boxW, bh, 12);
+  ctx.fill();
+  ctx.strokeStyle = DIFFICULTIES[currentDifficulty].color;
+  ctx.lineWidth = 2;
+  roundBox(bx, by, boxW, bh, 12);
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = DIFFICULTIES[currentDifficulty].color;
+  fitText(`${currentDifficulty} • LEVEL ${lvl}/12 (UNLOCKED: ${maxUnl}/12)`, bx + boxW / 2, by + 22, boxW - 20, 13, true);
+
+  if (task.isBossLevel) {
+    const boss = enemies.find((e) => e.isBoss);
+    const escortAlive = enemies.filter((e) => !e.isBoss).length;
+    const bossStatus = task.bossUnbeatable
+      ? `UNBEATABLE MONSTER + ${escortAlive} ENEMIES (1-HIT KILL)`
+      : `MONSTER HP ${boss ? Math.max(0, boss.hp) : 0}/40 + ${escortAlive} ENEMIES`;
+    ctx.fillStyle = '#ffffff';
+    fitText(bossStatus, bx + boxW / 2, by + 46, boxW - 20, 12, true);
+  } else {
+    ctx.fillStyle = '#ffffff';
+    fitText(`TASK: KILLS ${Math.min(levelKills, task.killsNeeded)}/${task.killsNeeded} • DEFLECTS ${Math.min(levelDeflects, task.deflectsNeeded)}/${task.deflectsNeeded}`, bx + boxW / 2, by + 46, boxW - 20, 12, true);
+  }
+  ctx.textAlign = 'left';
 }
 
 function drawMiniMap() {
@@ -1791,11 +2464,18 @@ function drawMiniMap() {
   });
 
   enemies.forEach((en) => {
-    ctx.fillStyle = en.type === 'ZOMBIE' ? '#66ff33' : '#ff3366';
+    ctx.fillStyle = en.isBoss ? '#ff2255' : en.type === 'ZOMBIE' ? '#66ff33' : '#ff3366';
     ctx.beginPath();
-    ctx.arc(mx + en.x * sx, my + en.y * sy, 3, 0, Math.PI * 2);
+    ctx.arc(mx + en.x * sx, my + en.y * sy, en.isBoss ? 5 : 3, 0, Math.PI * 2);
     ctx.fill();
   });
+
+  if (mahiAlly.active) {
+    ctx.fillStyle = '#d8b4fe';
+    ctx.beginPath();
+    ctx.arc(mx + mahiAlly.x * sx, my + mahiAlly.y * sy, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   const ch = getSelectedCharacter();
   ctx.fillStyle = ch.accent;
@@ -1807,6 +2487,171 @@ function drawMiniMap() {
   ctx.lineWidth = 1;
   roundBox(mx + camera.x * sx, my + camera.y * sy, canvas.width * sx, canvas.height * sy, 4);
   ctx.stroke();
+}
+
+function drawLevelStoryboardScreen() {
+  uiButtons = [];
+
+  ctx.fillStyle = 'rgba(5, 8, 18, 0.92)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const loc = L();
+  const clearedLvl = Math.max(1, pendingNextLevel - 1);
+  const boxW = Math.min(820, canvas.width - 64);
+  const boxH = Math.min(430, canvas.height - 64);
+  const bx = (canvas.width - boxW) / 2;
+  const by = (canvas.height - boxH) / 2;
+
+  ctx.fillStyle = 'rgba(13, 20, 40, 0.96)';
+  roundBox(bx, by, boxW, boxH, 18);
+  ctx.fill();
+  ctx.strokeStyle = '#00f3ff';
+  ctx.lineWidth = 2.5;
+  roundBox(bx, by, boxW, boxH, 18);
+  ctx.stroke();
+
+  if (storyboardMode === 'IMPOSSIBLE_BOSS') {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ff4d6d';
+    fitText(loc.impossibleTitle(currentDifficulty), canvas.width / 2, by + 46, boxW - 40, 26, true);
+
+    ctx.fillStyle = '#ffffff';
+    fitText(loc.impossibleLine1, canvas.width / 2, by + 112, boxW - 50, 18, true);
+
+    ctx.fillStyle = '#ffd43b';
+    fitText(loc.impossibleLine2, canvas.width / 2, by + 154, boxW - 50, 15, false);
+
+    ctx.fillStyle = '#cbd5e1';
+    fitText(loc.impossibleLine3, canvas.width / 2, by + 186, boxW - 50, 14, false);
+
+    const mBtnW = 240;
+    const mBtnH = 48;
+    const mBtnX = canvas.width / 2 - mBtnW / 2;
+    const mBtnY = by + boxH - 76;
+
+    ctx.fillStyle = 'rgba(255, 170, 0, 0.2)';
+    roundBox(mBtnX, mBtnY, mBtnW, mBtnH, 12);
+    ctx.fill();
+    ctx.strokeStyle = '#ffaa00';
+    ctx.lineWidth = 2.5;
+    roundBox(mBtnX, mBtnY, mBtnW, mBtnH, 12);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    fitText(loc.goHardBtn, canvas.width / 2, mBtnY + 30, mBtnW - 20, 15, true);
+    registerButton('btn-go-hard-menu', mBtnX, mBtnY, mBtnW, mBtnH, () => {
+      menuStep = 'DIFFICULTY';
+      gameState = 'MENU';
+    });
+    ctx.textAlign = 'left';
+    return;
+  }
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#00f3ff';
+  fitText(loc.storyDoneTitle(clearedLvl, currentDifficulty), canvas.width / 2, by + 44, boxW - 40, 24, true);
+
+  const showMahi = pendingNextLevel === 8 || pendingNextLevel === 9;
+  const imgSize = 112;
+  const imgY = by + 68;
+  const ch = getSelectedCharacter();
+
+  if (showMahi) {
+    drawCharImg(ch.id, canvas.width / 2 - imgSize - 24, imgY, imgSize, imgSize, () => {
+      ctx.fillStyle = ch.suit;
+      roundBox(canvas.width / 2 - imgSize - 24, imgY, imgSize, imgSize, 12);
+      ctx.fill();
+    });
+    drawCharImg('mahi', canvas.width / 2 + 24, imgY, imgSize, imgSize, () => {
+      ctx.fillStyle = '#4c1d95';
+      roundBox(canvas.width / 2 + 24, imgY, imgSize, imgSize, 12);
+      ctx.fill();
+    });
+
+    ctx.fillStyle = '#e9d5ff';
+    fitText(loc.mahiBanner, canvas.width / 2, imgY + imgSize + 24, boxW - 40, 15, true);
+  } else {
+    drawCharImg(ch.id, canvas.width / 2 - imgSize / 2, imgY, imgSize, imgSize, () => {
+      ctx.fillStyle = ch.suit;
+      roundBox(canvas.width / 2 - imgSize / 2, imgY, imgSize, imgSize, 12);
+      ctx.fill();
+    });
+  }
+
+  const storyText = loc.levelStories[pendingNextLevel] || loc.levelStories[1];
+  const storyY = showMahi ? imgY + imgSize + 52 : imgY + imgSize + 36;
+  ctx.fillStyle = '#e2e8f0';
+  fitText(storyText, canvas.width / 2, storyY, boxW - 44, 14, false);
+
+  const pBtnW = 260;
+  const pBtnH = 48;
+  const pBtnX = canvas.width / 2 - pBtnW / 2;
+  const pBtnY = by + boxH - 72;
+
+  ctx.fillStyle = 'rgba(0, 255, 136, 0.22)';
+  roundBox(pBtnX, pBtnY, pBtnW, pBtnH, 12);
+  ctx.fill();
+  ctx.strokeStyle = '#00ff88';
+  ctx.lineWidth = 2.5;
+  roundBox(pBtnX, pBtnY, pBtnW, pBtnH, 12);
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffffff';
+  fitText(loc.playNextBtn(pendingNextLevel), canvas.width / 2, pBtnY + 30, pBtnW - 20, 15, true);
+  registerButton('btn-play-next-level', pBtnX, pBtnY, pBtnW, pBtnH, playNextLevelFromStoryboard);
+
+  ctx.textAlign = 'left';
+}
+
+function drawMinecraftVictoryStoryboard() {
+  uiButtons = [];
+
+  ctx.fillStyle = '#050714';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const loc = L();
+
+  for (let s = 0; s < 45; s++) {
+    const sx = ((s * 173 + 50) % canvas.width);
+    const sy = ((s * 97 - victoryScrollY * 0.25) % canvas.height + canvas.height) % canvas.height;
+    ctx.fillStyle = s % 2 === 0 ? '#93c5fd' : '#ffffff';
+    ctx.fillRect(sx, sy, 2, 2);
+  }
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#00ff88';
+  fitText(loc.victoryTitle, canvas.width / 2, 54, canvas.width - 60, 28, true);
+
+  const lines = loc.victoryLines;
+  const baseStartY = canvas.height * 0.62 - victoryScrollY;
+  lines.forEach((line, i) => {
+    const ly = baseStartY + i * 42;
+    if (ly > 80 && ly < canvas.height - 90) {
+      ctx.fillStyle = i === lines.length - 1 ? '#ffd43b' : i % 2 === 0 ? '#7dd3fc' : '#e9d5ff';
+      fitText(line, canvas.width / 2, ly, canvas.width - 80, 16, i === lines.length - 1);
+    }
+  });
+
+  const mW = 210;
+  const mH = 44;
+  const mX = canvas.width / 2 - mW / 2;
+  const mY = canvas.height - 64;
+  ctx.fillStyle = 'rgba(0, 243, 255, 0.2)';
+  roundBox(mX, mY, mW, mH, 12);
+  ctx.fill();
+  ctx.strokeStyle = '#00f3ff';
+  ctx.lineWidth = 2;
+  roundBox(mX, mY, mW, mH, 12);
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffffff';
+  fitText(loc.victoryMenuBtn, canvas.width / 2, mY + 28, mW - 16, 14, true);
+  registerButton('btn-victory-menu', mX, mY, mW, mH, () => {
+    menuStep = 'TITLE';
+    gameState = 'MENU';
+  });
+
+  ctx.textAlign = 'left';
 }
 
 function drawMenuSettingsButton() {
@@ -1825,7 +2670,7 @@ function drawMenuSettingsButton() {
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#00f3ff';
-  fitText('⚙ SETTINGS', sx + sw / 2, sy + 23, sw - 16, 13, true);
+  fitText(L().settingsBtn, sx + sw / 2, sy + 23, sw - 16, 13, true);
   ctx.textAlign = 'left';
 
   registerButton('btn-settings-open', sx, sy, sw, sh, () => {
@@ -1839,8 +2684,9 @@ function drawSettingsModal() {
   ctx.fillStyle = 'rgba(4, 7, 15, 0.78)';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  const mw = Math.min(720, canvas.width - 48);
-  const mh = Math.min(520, canvas.height - 40);
+  const loc = L();
+  const mw = Math.min(740, canvas.width - 48);
+  const mh = Math.min(560, canvas.height - 36);
   const mx = (canvas.width - mw) / 2;
   const my = (canvas.height - mh) / 2;
 
@@ -1854,12 +2700,12 @@ function drawSettingsModal() {
 
   ctx.textAlign = 'left';
   ctx.fillStyle = '#00f3ff';
-  fitText('SETTINGS', mx + 24, my + 40, mw - 120, 24, true);
+  fitText(loc.settingsTitle, mx + 24, my + 38, mw - 120, 23, true);
 
   const clW = 86;
   const clH = 32;
   const clX = mx + mw - clW - 20;
-  const clY = my + 18;
+  const clY = my + 16;
   ctx.fillStyle = 'rgba(255, 51, 85, 0.18)';
   roundBox(clX, clY, clW, clH, 9);
   ctx.fill();
@@ -1869,20 +2715,21 @@ function drawSettingsModal() {
   ctx.stroke();
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ff8fa3';
-  fitText('CLOSE', clX + clW / 2, clY + 21, clW - 10, 12, true);
+  fitText(loc.closeBtn, clX + clW / 2, clY + 21, clW - 10, 12, true);
   registerButton('btn-settings-close', clX, clY, clW, clH, () => {
     settingsOpen = false;
   });
 
+  // 1. Control Mode
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffffff';
-  fitText('CONTROL MODE', mx + 24, my + 80, mw - 48, 15, true);
+  fitText(loc.controlModeLabel, mx + 24, my + 74, mw - 48, 14, true);
 
   const modeW = (mw - 60) / 2;
-  const modeH = 42;
+  const modeH = 38;
   const m1X = mx + 24;
   const m2X = m1X + modeW + 12;
-  const modeY = my + 92;
+  const modeY = my + 84;
 
   const lockActive = controlMode === 'POINTER_LOCK';
   ctx.fillStyle = lockActive ? 'rgba(0, 255, 136, 0.18)' : 'rgba(255, 255, 255, 0.05)';
@@ -1894,7 +2741,7 @@ function drawSettingsModal() {
   ctx.stroke();
   ctx.textAlign = 'center';
   ctx.fillStyle = lockActive ? '#00ff88' : '#cbd5e1';
-  fitText('MOUSE LOCKED IN GAME', m1X + modeW / 2, modeY + 26, modeW - 14, 12, true);
+  fitText(loc.lockMode, m1X + modeW / 2, modeY + 24, modeW - 14, 12, true);
   registerButton('mode-lock', m1X, modeY, modeW, modeH, () => {
     controlMode = 'POINTER_LOCK';
     showStatus('Control: Mouse Locked In Game');
@@ -1909,21 +2756,61 @@ function drawSettingsModal() {
   roundBox(m2X, modeY, modeW, modeH, 11);
   ctx.stroke();
   ctx.fillStyle = freeActive ? '#00f3ff' : '#cbd5e1';
-  fitText('FREE CURSOR AIM', m2X + modeW / 2, modeY + 26, modeW - 14, 12, true);
+  fitText(loc.freeMode, m2X + modeW / 2, modeY + 24, modeW - 14, 12, true);
   registerButton('mode-free', m2X, modeY, modeW, modeH, () => {
     controlMode = 'FREE_CURSOR';
     releaseGamePointerLock();
     showStatus('Control: Free Cursor Aim');
   });
 
+  // 2. Language (HINDI-ENGLISH / ENGLISH)
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffffff';
-  fitText('DISPLAY', mx + 24, my + 162, mw - 48, 15, true);
+  fitText(loc.languageLabel, mx + 24, my + 144, mw - 48, 14, true);
+
+  const langY = my + 154;
+  const heActive = gameLanguage === 'HINDI_ENGLISH';
+  ctx.fillStyle = heActive ? 'rgba(255, 170, 0, 0.20)' : 'rgba(255, 255, 255, 0.05)';
+  roundBox(m1X, langY, modeW, modeH, 11);
+  ctx.fill();
+  ctx.strokeStyle = heActive ? '#ffaa00' : '#475569';
+  ctx.lineWidth = 2;
+  roundBox(m1X, langY, modeW, modeH, 11);
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = heActive ? '#ffaa00' : '#cbd5e1';
+  fitText(loc.langHindiEng, m1X + modeW / 2, langY + 24, modeW - 14, 12, true);
+  registerButton('lang-hi-en', m1X, langY, modeW, modeH, () => {
+    gameLanguage = 'HINDI_ENGLISH';
+    saveProgress();
+    showStatus('Language: HINDI-ENGLISH');
+  });
+
+  const enActive = gameLanguage === 'ENGLISH';
+  ctx.fillStyle = enActive ? 'rgba(0, 243, 255, 0.20)' : 'rgba(255, 255, 255, 0.05)';
+  roundBox(m2X, langY, modeW, modeH, 11);
+  ctx.fill();
+  ctx.strokeStyle = enActive ? '#00f3ff' : '#475569';
+  ctx.lineWidth = 2;
+  roundBox(m2X, langY, modeW, modeH, 11);
+  ctx.stroke();
+  ctx.fillStyle = enActive ? '#00f3ff' : '#cbd5e1';
+  fitText(loc.langEng, m2X + modeW / 2, langY + 24, modeW - 14, 12, true);
+  registerButton('lang-en', m2X, langY, modeW, modeH, () => {
+    gameLanguage = 'ENGLISH';
+    saveProgress();
+    showStatus('Language: ENGLISH');
+  });
+
+  // 3. Display / Fullscreen
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#ffffff';
+  fitText(loc.displayLabel, mx + 24, my + 214, mw - 48, 14, true);
 
   const fsBtnW = 230;
-  const fsBtnH = 40;
+  const fsBtnH = 38;
   const fsBtnX = mx + 24;
-  const fsBtnY = my + 174;
+  const fsBtnY = my + 224;
   const isFs = !!document.fullscreenElement;
   ctx.fillStyle = 'rgba(0, 243, 255, 0.14)';
   roundBox(fsBtnX, fsBtnY, fsBtnW, fsBtnH, 11);
@@ -1934,16 +2821,17 @@ function drawSettingsModal() {
   ctx.stroke();
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffffff';
-  fitText(isFs ? 'EXIT FULLSCREEN [F]' : 'ENTER FULLSCREEN [F]', fsBtnX + fsBtnW / 2, fsBtnY + 25, fsBtnW - 14, 12, true);
+  fitText(isFs ? loc.exitFs : loc.enterFs, fsBtnX + fsBtnW / 2, fsBtnY + 24, fsBtnW - 14, 12, true);
   registerButton('settings-fs', fsBtnX, fsBtnY, fsBtnW, fsBtnH, () => {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
     else document.exitFullscreen().catch(() => {});
   });
 
+  // 4. About the Game
   const aboutX = mx + 24;
-  const aboutY = my + 228;
+  const aboutY = my + 276;
   const aboutW = mw - 48;
-  const aboutH = Math.max(156, mh - (aboutY - my) - 20);
+  const aboutH = Math.max(150, mh - (aboutY - my) - 18);
 
   ctx.fillStyle = 'rgba(7, 11, 22, 0.88)';
   roundBox(aboutX, aboutY, aboutW, aboutH, 14);
@@ -1954,18 +2842,19 @@ function drawSettingsModal() {
   ctx.stroke();
 
   const ch = getSelectedCharacter();
-  const gun = getSelectedGun();
+  const gun = getSelectedGun(currentDifficulty);
   const gunText = gun ? gun.name : 'None';
+  const lvl = getCurrentLevel(currentDifficulty);
   const innerW = aboutW - 32;
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffaa00';
-  fitText('ABOUT THE GAME', aboutX + 16, aboutY + 28, innerW, 14, true);
+  fitText(loc.aboutTitle, aboutX + 16, aboutY + 26, innerW, 14, true);
 
   ctx.fillStyle = '#e2e8f0';
-  fitText(`Game Mode: ${currentDifficulty} | Hero: ${ch.name} | Gun: ${gunText}`, aboutX + 16, aboutY + 56, innerW, 12, false);
-  fitText(`Controls: ${controlMode === 'POINTER_LOCK' ? 'Mouse Locked In Game' : 'Free Cursor'} + WASD + LMB`, aboutX + 16, aboutY + 80, innerW, 12, false);
-  fitText('Maker: Mahesh Sikdar (@MasterWorkoutPlanYT / @TechOrbitPlay)', aboutX + 16, aboutY + 106, innerW, 12, true);
-  fitText('Ricochet Shield — Indie 2D Top-Down Shield & Gun Action Game.', aboutX + 16, aboutY + 130, innerW, 12, false);
+  fitText(`Mode: ${currentDifficulty} (LVL ${lvl}/12) | Hero: ${ch.name} | Gun: ${gunText} | Lang: ${loc.languageLabel === 'LANGUAGE' ? gameLanguage : ''}`, aboutX + 16, aboutY + 52, innerW, 12, false);
+  fitText(`Controls: ${controlMode === 'POINTER_LOCK' ? loc.lockMode : loc.freeMode} + WASD + LMB`, aboutX + 16, aboutY + 76, innerW, 12, false);
+  fitText('Maker: Mahesh Sikdar (@MasterWorkoutPlanYT / @TechOrbitPlay)', aboutX + 16, aboutY + 100, innerW, 12, true);
+  fitText('Ricochet Shield — Indie 2D Top-Down Shield & Gun Action Game.', aboutX + 16, aboutY + 124, innerW, 12, false);
 }
 
 function drawPauseIconButton() {
@@ -2116,6 +3005,7 @@ function drawStartupFlow() {
   ctx.fillStyle = 'rgba(6, 10, 22, 0.68)';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+  const loc = L();
   drawMenuSettingsButton();
   drawTopRightWallet(40, 66);
 
@@ -2159,7 +3049,7 @@ function drawStartupFlow() {
     fitText('RICOCHET SHIELD', canvas.width / 2, titleY, canvas.width - 80, 44, true);
 
     ctx.fillStyle = '#cbd5e1';
-    fitText('4 HEROES • 8 GUNS SHOP • SHIELD DEFLECTION • WASD + MOUSE + LMB', canvas.width / 2, titleY + 28, canvas.width - 80, 14, false);
+    fitText('4 HEROES • 3X12 LEVELS • DIFFICULTY GUNS • WASD + MOUSE + LMB', canvas.width / 2, titleY + 28, canvas.width - 80, 14, false);
 
     const playW = 210;
     const playH = 50;
@@ -2175,7 +3065,7 @@ function drawStartupFlow() {
     ctx.stroke();
     ctx.fillStyle = '#ffffff';
     ctx.font = `bold 22px ${UI_FONT}`;
-    ctx.fillText('PLAY ▶', playX + playW / 2, playY + 32);
+    ctx.fillText(loc.playBtn, playX + playW / 2, playY + 32);
     registerButton('btn-play', playX, playY, playW, playH, () => {
       menuStep = 'CHAR_SELECT';
     });
@@ -2191,16 +3081,16 @@ function drawStartupFlow() {
     roundBox(rstX, playY, rstW, rstH, 14);
     ctx.stroke();
     ctx.fillStyle = '#ff8fa3';
-    fitText('RESET SAVE', rstX + rstW / 2, playY + 30, rstW - 14, 13, true);
+    fitText(loc.resetSave, rstX + rstW / 2, playY + 30, rstW - 14, 13, true);
     registerButton('btn-reset', rstX, playY, rstW, rstH, resetSaveData);
   } else if (menuStep === 'CHAR_SELECT') {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#00f3ff';
     ctx.font = `bold 13px ${UI_FONT}`;
-    ctx.fillText('STEP 1 OF 3', canvas.width / 2, 54);
+    ctx.fillText(loc.step1, canvas.width / 2, 54);
     ctx.fillStyle = '#ffffff';
     ctx.font = `bold 32px ${UI_FONT}`;
-    ctx.fillText('SELECT YOUR HERO', canvas.width / 2, 90);
+    ctx.fillText(loc.selectHero, canvas.width / 2, 90);
 
     const cols = 4;
     const gap = 18;
@@ -2241,7 +3131,7 @@ function drawStartupFlow() {
         ctx.fill();
         ctx.fillStyle = isDiamond ? '#60a5fa' : '#fbbf24';
         ctx.textAlign = 'center';
-        fitText('LOCKED', x + cardW / 2, imgY + imgSize / 2 + 4, imgSize - 10, 12, true);
+        fitText(loc.locked, x + cardW / 2, imgY + imgSize / 2 + 4, imgSize - 10, 12, true);
       }
 
       ctx.textAlign = 'center';
@@ -2259,10 +3149,10 @@ function drawStartupFlow() {
       let btnLabel = isDiamond ? `BUY • ${ch.cost} DIAMONDS` : `BUY • ${ch.cost} COINS`;
       let btnCol = canAfford ? (isDiamond ? '#60a5fa' : '#00ff88') : '#f59e0b';
       if (equipped) {
-        btnLabel = 'EQUIPPED';
+        btnLabel = loc.equipped;
         btnCol = '#00f3ff';
       } else if (unlocked) {
-        btnLabel = 'SELECT';
+        btnLabel = loc.select;
         btnCol = '#a3e635';
       }
 
@@ -2291,7 +3181,7 @@ function drawStartupFlow() {
     ctx.stroke();
     ctx.fillStyle = '#e2e8f0';
     ctx.font = `bold 14px ${UI_FONT}`;
-    ctx.fillText('◀ BACK', backX + backW / 2, navY + 27);
+    ctx.fillText(loc.backBtn, backX + backW / 2, navY + 27);
     registerButton('c-back', backX, navY, backW, navH, () => {
       menuStep = 'TITLE';
     });
@@ -2303,7 +3193,7 @@ function drawStartupFlow() {
     roundBox(nextX, navY, nextW, navH, 12);
     ctx.stroke();
     ctx.fillStyle = '#ffffff';
-    fitText('NEXT: DIFFICULTY ▶', nextX + nextW / 2, navY + 27, nextW - 16, 14, true);
+    fitText(loc.nextDiff, nextX + nextW / 2, navY + 27, nextW - 16, 14, true);
     registerButton('c-next', nextX, navY, nextW, navH, () => {
       menuStep = 'DIFFICULTY';
     });
@@ -2311,26 +3201,28 @@ function drawStartupFlow() {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#00f3ff';
     ctx.font = `bold 13px ${UI_FONT}`;
-    ctx.fillText('STEP 2 OF 3', canvas.width / 2, 58);
+    ctx.fillText(loc.step2, canvas.width / 2, 50);
     ctx.fillStyle = '#ffffff';
-    ctx.font = `bold 32px ${UI_FONT}`;
-    ctx.fillText('SELECT DIFFICULTY', canvas.width / 2, 96);
+    ctx.font = `bold 30px ${UI_FONT}`;
+    ctx.fillText(loc.selectDiffLvl, canvas.width / 2, 84);
 
     const keysList = ['EASY', 'MEDIUM', 'HARD'];
-    const gap = 22;
-    const totalW = Math.min(960, canvas.width - 96);
+    const gap = 20;
+    const totalW = Math.min(1040, canvas.width - 80);
     const cardW = Math.floor((totalW - gap * 2) / 3);
-    const cardH = 195;
+    const cardH = 162;
     const startX = (canvas.width - totalW) / 2;
-    const startY = 140;
+    const startY = 102;
 
     keysList.forEach((dk, i) => {
       const cfg = DIFFICULTIES[dk];
       const x = startX + i * (cardW + gap);
       const y = startY;
       const selected = currentDifficulty === dk;
+      const maxUnl = unlockedLevelByDiff[dk] || 1;
+      const selLvl = getCurrentLevel(dk);
 
-      ctx.fillStyle = selected ? 'rgba(255, 255, 255, 0.12)' : 'rgba(11, 17, 34, 0.88)';
+      ctx.fillStyle = selected ? 'rgba(255, 255, 255, 0.13)' : 'rgba(11, 17, 34, 0.88)';
       roundBox(x, y, cardW, cardH, 16);
       ctx.fill();
       ctx.strokeStyle = selected ? cfg.color : '#475569';
@@ -2338,19 +3230,18 @@ function drawStartupFlow() {
       roundBox(x, y, cardW, cardH, 16);
       ctx.stroke();
 
-      ctx.fillStyle = '#ffffff';
-      fitText(cfg.label, x + cardW / 2, y + 48, cardW - 20, 20, true);
-
       ctx.fillStyle = cfg.color;
-      fitText(`${cfg.maxEnemies} ENEMIES`, x + cardW / 2, y + 96, cardW - 20, 22, true);
+      fitText(cfg.label, x + cardW / 2, y + 36, cardW - 20, 20, true);
+
+      ctx.fillStyle = '#ffffff';
+      fitText(`UNLOCKED: LVL ${maxUnl}/12 • PLAY LVL ${selLvl}`, x + cardW / 2, y + 66, cardW - 18, 12, true);
 
       ctx.fillStyle = '#cbd5e1';
-      fitText(cfg.desc, x + cardW / 2, y + 134, cardW - 20, 13, false);
+      fitText(cfg.desc, x + cardW / 2, y + 92, cardW - 18, 11, false);
 
       if (selected) {
         ctx.fillStyle = cfg.color;
-        ctx.font = `bold 12px ${UI_FONT}`;
-        ctx.fillText('SELECTED', x + cardW / 2, y + 170);
+        fitText('ACTIVE MODE', x + cardW / 2, y + 126, cardW - 18, 12, true);
       }
 
       registerButton(`pick-diff-${dk}`, x, y, cardW, cardH, () => {
@@ -2358,10 +3249,62 @@ function drawStartupFlow() {
       });
     });
 
-    const navY = startY + cardH + 34;
+    const lvlGridY = startY + cardH + 20;
+    const activeMaxUnl = unlockedLevelByDiff[currentDifficulty] || 1;
+    const activeSelLvl = getCurrentLevel(currentDifficulty);
+    const activeTask = getCurrentLevelTask(currentDifficulty, activeSelLvl);
+
+    const taskLabel = activeTask.isBossLevel
+      ? activeTask.bossUnbeatable
+        ? 'LVL 12: UNBEATABLE MONSTER + ENEMIES (1-HIT KILL)'
+        : 'LVL 12: MONSTER (40 HP) + ENEMIES (1-HIT KILL)'
+      : `TASK: KILL ${activeTask.killsNeeded} + DEFLECT ${activeTask.deflectsNeeded}`;
+
+    ctx.fillStyle = '#ffffff';
+    fitText(`${currentDifficulty} 12 LEVELS — ${taskLabel}`, canvas.width / 2, lvlGridY, totalW, 14, true);
+
+    const lCols = 6;
+    const lGap = 10;
+    const lBtnW = Math.floor((totalW - lGap * (lCols - 1)) / lCols);
+    const lBtnH = 38;
+    const lStartY = lvlGridY + 14;
+
+    for (let l = 1; l <= 12; l++) {
+      const col = (l - 1) % lCols;
+      const row = Math.floor((l - 1) / lCols);
+      const lx = startX + col * (lBtnW + lGap);
+      const ly = lStartY + row * (lBtnH + lGap);
+      const isUnl = l <= activeMaxUnl;
+      const isPick = l === activeSelLvl;
+
+      ctx.fillStyle = !isUnl
+        ? 'rgba(15, 23, 42, 0.55)'
+        : isPick
+        ? 'rgba(0, 243, 255, 0.22)'
+        : 'rgba(15, 23, 42, 0.88)';
+      roundBox(lx, ly, lBtnW, lBtnH, 9);
+      ctx.fill();
+
+      ctx.strokeStyle = !isUnl ? '#334155' : isPick ? '#00f3ff' : DIFFICULTIES[currentDifficulty].color;
+      ctx.lineWidth = isPick ? 2.5 : 1.5;
+      roundBox(lx, ly, lBtnW, lBtnH, 9);
+      ctx.stroke();
+
+      ctx.fillStyle = !isUnl ? '#64748b' : isPick ? '#ffffff' : '#e2e8f0';
+      fitText(isUnl ? `LVL ${l}` : `🔒 LVL ${l}`, lx + lBtnW / 2, ly + 24, lBtnW - 8, 12, true);
+
+      if (isUnl) {
+        registerButton(`pick-lvl-${currentDifficulty}-${l}`, lx, ly, lBtnW, lBtnH, () => {
+          selectedLevelByDiff[currentDifficulty] = l;
+          saveProgress();
+        });
+      }
+    }
+
+    const navY = lStartY + lBtnH * 2 + lGap + 14;
     const backW = 130;
-    const nextW = 240;
-    const navH = 44;
+    const nextW = 260;
+    const navH = 42;
     const backX = canvas.width / 2 - (backW + nextW + 16) / 2;
     const nextX = backX + backW + 16;
 
@@ -2370,7 +3313,7 @@ function drawStartupFlow() {
     ctx.stroke();
     ctx.fillStyle = '#e2e8f0';
     ctx.font = `bold 14px ${UI_FONT}`;
-    ctx.fillText('◀ BACK', backX + backW / 2, navY + 27);
+    ctx.fillText(loc.backBtn, backX + backW / 2, navY + 26);
     registerButton('d-back', backX, navY, backW, navH, () => {
       menuStep = 'CHAR_SELECT';
     });
@@ -2382,18 +3325,19 @@ function drawStartupFlow() {
     roundBox(nextX, navY, nextW, navH, 12);
     ctx.stroke();
     ctx.fillStyle = '#ffffff';
-    fitText('NEXT: GUN SHOP ▶', nextX + nextW / 2, navY + 27, nextW - 16, 14, true);
+    fitText(`NEXT: ${currentDifficulty} GUNS ▶`, nextX + nextW / 2, navY + 26, nextW - 16, 14, true);
     registerButton('d-next', nextX, navY, nextW, navH, () => {
       menuStep = 'GUN_SHOP';
     });
   } else if (menuStep === 'GUN_SHOP') {
+    const gState = getDiffGunState(currentDifficulty);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#00f3ff';
     ctx.font = `bold 13px ${UI_FONT}`;
-    ctx.fillText('STEP 3 OF 3', canvas.width / 2, 50);
+    ctx.fillText(loc.step3, canvas.width / 2, 50);
     ctx.fillStyle = '#ffffff';
-    ctx.font = `bold 30px ${UI_FONT}`;
-    ctx.fillText('BUY & EQUIP GUNS', canvas.width / 2, 84);
+    ctx.font = `bold 28px ${UI_FONT}`;
+    fitText(`${currentDifficulty} GUN MENU (LVL ${getCurrentLevel(currentDifficulty)}/12)`, canvas.width / 2, 84, canvas.width - 80, 28, true);
 
     const cols = 4;
     const gap = 14;
@@ -2409,8 +3353,8 @@ function drawStartupFlow() {
       const x = startX + col * (cardW + gap);
       const y = startY + row * (cardH + gap);
 
-      const unlocked = unlockedGunIds.includes(gun.id);
-      const equipped = selectedGunId === gun.id;
+      const unlocked = gState.unlocked.includes(gun.id);
+      const equipped = gState.selected === gun.id;
       const isDiamond = gun.currency === 'DIAMOND';
       const canAfford = isDiamond ? walletDiamonds >= gun.cost : walletCoins >= gun.cost;
 
@@ -2439,10 +3383,10 @@ function drawStartupFlow() {
       let label = isDiamond ? `BUY • ${gun.cost} DIAMONDS` : `BUY • ${gun.cost} COINS`;
       let bCol = canAfford ? (isDiamond ? '#60a5fa' : '#00ff88') : '#f59e0b';
       if (equipped) {
-        label = 'EQUIPPED';
+        label = loc.equipped;
         bCol = '#00f3ff';
       } else if (unlocked) {
-        label = 'EQUIP GUN';
+        label = loc.equipGun;
         bCol = '#a3e635';
       }
 
@@ -2451,7 +3395,7 @@ function drawStartupFlow() {
       ctx.stroke();
       ctx.fillStyle = bCol;
       fitText(label, bx + bw / 2, by + 19, bw - 10, 12, true);
-      registerButton(`pick-gun-${gun.id}`, bx, by, bw, bh, () => handleGunSelectOrBuy(gun));
+      registerButton(`pick-gun-${currentDifficulty}-${gun.id}`, bx, by, bw, bh, () => handleGunSelectOrBuy(gun));
     });
 
     const navY = startY + cardH * 2 + gap + 18;
@@ -2466,7 +3410,7 @@ function drawStartupFlow() {
     ctx.stroke();
     ctx.fillStyle = '#e2e8f0';
     ctx.font = `bold 14px ${UI_FONT}`;
-    ctx.fillText('◀ BACK', backX + backW / 2, navY + 27);
+    ctx.fillText(loc.backBtn, backX + backW / 2, navY + 27);
     registerButton('g-back', backX, navY, backW, navH, () => {
       menuStep = 'DIFFICULTY';
     });
@@ -2478,7 +3422,7 @@ function drawStartupFlow() {
     roundBox(startBtnX, navY, startW, navH, 12);
     ctx.stroke();
     ctx.fillStyle = '#ffffff';
-    fitText('START GAME ▶', startBtnX + startW / 2, navY + 27, startW - 16, 15, true);
+    fitText(loc.startGame, startBtnX + startW / 2, navY + 27, startW - 16, 15, true);
     registerButton('g-start', startBtnX, navY, startW, navH, () => {
       startGame(currentDifficulty);
     });
@@ -2500,6 +3444,16 @@ function draw() {
 
   if (gameState === 'MENU') {
     drawStartupFlow();
+    return;
+  }
+
+  if (gameState === 'STORYBOARD') {
+    drawLevelStoryboardScreen();
+    return;
+  }
+
+  if (gameState === 'VICTORY_STORY') {
+    drawMinecraftVictoryStoryboard();
     return;
   }
 
@@ -2541,7 +3495,8 @@ function draw() {
   });
 
   enemies.forEach((en) => {
-    if (en.type === 'ZOMBIE') drawZombie(en);
+    if (en.isBoss) drawBigMonster(en);
+    else if (en.type === 'ZOMBIE') drawZombie(en);
     else drawTerrorist(en);
   });
 
@@ -2552,12 +3507,14 @@ function draw() {
     ctx.fill();
   });
 
+  drawMahiHelper(mahiAlly);
   drawHeroVigor(player);
 
   ctx.restore();
 
   drawPixelHealthBar(22, 18, player.hp, player.maxHp);
   drawPauseIconButton();
+  drawLevelTaskHud();
 
   ctx.textAlign = 'right';
   ctx.fillStyle = '#ffffff';
@@ -2577,14 +3534,14 @@ function draw() {
 
   ctx.fillStyle = DIFFICULTIES[currentDifficulty].color;
   ctx.font = `bold 14px ${UI_FONT}`;
-  ctx.fillText(`MODE: ${currentDifficulty} | [LMB] Fire | [P] Pause`, canvas.width - 24, 114);
+  ctx.fillText(`${currentDifficulty} LVL ${getCurrentLevel(currentDifficulty)}/12 | [LMB] Fire | [P] Pause`, canvas.width - 24, 114);
   ctx.textAlign = 'left';
 
   if (statusBanner) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#00f3ff';
     ctx.font = `bold 15px ${UI_FONT}`;
-    ctx.fillText(statusBanner, canvas.width / 2, 36);
+    ctx.fillText(statusBanner, canvas.width / 2, 98);
     ctx.textAlign = 'left';
   }
 
